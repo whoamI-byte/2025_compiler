@@ -1,5 +1,7 @@
 package frontend.unit.exp;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -50,7 +52,9 @@ public class UnaryExp extends Node {
             rparen.parse();
             addChild(rparen);
         } else {
-            //TODO error-j
+            // error-j
+            Error error = new Error("j", beforeToken().getLine());
+            AllErrors.errors.add(error);
         }
     }
 

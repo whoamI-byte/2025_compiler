@@ -12,6 +12,7 @@ public class Node {
         protected Syntype syntype;
         protected ArrayList<Node> children = new ArrayList<>();
         protected TokenStream tokenStream;
+        protected int line;
 
 
         public Node(boolean needPrint, Syntype syntype) {
@@ -61,5 +62,9 @@ public class Node {
 
         public Token readAfter(int step) {
             return tokenStream.readAfter(step);
+        }
+
+        public Token beforeToken() {
+            return tokenStream.beforeToken();
         }
 }

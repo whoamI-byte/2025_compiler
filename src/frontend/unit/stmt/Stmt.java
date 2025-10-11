@@ -1,5 +1,7 @@
 package frontend.unit.stmt;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -73,6 +75,8 @@ public class Stmt extends Node {
             addChild(rparent);
         } else {
             //TODO error-j
+            Error error = new Error("j", beforeToken().getLine());
+            AllErrors.errors.add(error);
         }
 
         Stmt stmt = new Stmt(tokenStream);
@@ -125,6 +129,8 @@ public class Stmt extends Node {
 
             if (getCurToken().getType() != Token.Type.RPARENT) {
                 //TODO error-j
+                Error error = new Error("j", beforeToken().getLine());
+                AllErrors.errors.add(error);
             } else {
                 BasicToken rparent = new BasicToken(tokenStream);
                 rparent.parse();
@@ -148,6 +154,8 @@ public class Stmt extends Node {
 
         if (getCurToken().getType() != Token.Type.SEMICN) {
             //TODO error-i
+            Error error = new Error("i",  beforeToken().getLine());
+            AllErrors.errors.add(error);
         } else {
             BasicToken semicnToken = new BasicToken(tokenStream);
             semicnToken.parse();
@@ -162,6 +170,8 @@ public class Stmt extends Node {
 
         if (getCurToken().getType() != Token.Type.SEMICN) {
             //TODO error-i
+            Error error = new Error("i", beforeToken().getLine());
+            AllErrors.errors.add(error);
         } else {
             BasicToken semicnToken = new BasicToken(tokenStream);
             semicnToken.parse();
@@ -180,7 +190,9 @@ public class Stmt extends Node {
             addChild(exp);
 
             if (getCurToken().getType() != Token.Type.SEMICN) {
-                //TODO error-i
+                //error-i
+                Error error = new Error("i", beforeToken().getLine());
+                AllErrors.errors.add(error);
             } else {
                 BasicToken semicnToken = new BasicToken(tokenStream);
                 semicnToken.parse();
@@ -217,7 +229,9 @@ public class Stmt extends Node {
         }
 
         if (getCurToken().getType() != Token.Type.RPARENT) {
-            //TODO error-j
+            //error-j
+            Error error = new Error("j", beforeToken().getLine());
+            AllErrors.errors.add(error);
         } else {
             BasicToken rparent = new BasicToken(tokenStream);
             rparent.parse();
@@ -225,7 +239,9 @@ public class Stmt extends Node {
         }
 
         if (getCurToken().getType() != Token.Type.SEMICN) {
-            //TODO error-i
+            // error-i
+            Error error = new Error("i", beforeToken().getLine());
+            AllErrors.errors.add(error);
         } else {
             BasicToken semicnToken = new BasicToken(tokenStream);
             semicnToken.parse();
@@ -248,7 +264,9 @@ public class Stmt extends Node {
                 semicnToken.parse();
                 addChild(semicnToken);
             } else {
-                //TODO error-i
+                // error-i
+                Error error = new Error("i", beforeToken().getLine());
+                AllErrors.errors.add(error);
             }
         }
     }
@@ -271,7 +289,9 @@ public class Stmt extends Node {
             semicnToken.parse();
             addChild(semicnToken);
         } else {
-            //TODO error-i
+            // error-i
+            Error error = new Error("i", beforeToken().getLine());
+            AllErrors.errors.add(error);
         }
     }
 }

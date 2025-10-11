@@ -142,7 +142,7 @@ public class Lexer {
                 reader.unread(curChar);
                 Error error = new Error("a", nowLine);
                 errors.add(error);
-                return null;
+                return new Token(Token.Type.AND, "&&");
             }
             case '|': {
                 curChar = reader.read();
@@ -152,7 +152,7 @@ public class Lexer {
                 reader.unread(curChar);
                 Error error = new Error("a", nowLine);
                 errors.add(error);
-                return null;
+                return new Token(Token.Type.OR, "||");
             }
             default: return null;
         }

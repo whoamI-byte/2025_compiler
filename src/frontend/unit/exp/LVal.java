@@ -1,5 +1,7 @@
 package frontend.unit.exp;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -32,7 +34,9 @@ public class LVal extends Node {
                 rbrack.parse();
                 addChild(rbrack);
             } else {
-                //TODO error-k
+                // error-k
+                Error error = new Error("k", beforeToken().getLine());
+                AllErrors.errors.add(error);
             }
         }
     }

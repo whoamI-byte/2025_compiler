@@ -1,5 +1,7 @@
 package frontend.unit.funcDef;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -30,6 +32,8 @@ public class MainFuncDef extends Node {
 
         if (!(getCurToken().getType() == Token.Type.RPARENT)) {
             //TODO error-j
+            Error error = new Error("j", beforeToken().getLine());
+            AllErrors.errors.add(error);
         } else {
             BasicToken rparenToken = new BasicToken(tokenStream);
             rparenToken.parse();

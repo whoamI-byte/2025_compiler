@@ -1,5 +1,7 @@
 package frontend.unit.decl;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -36,6 +38,8 @@ public class VarDef extends Node {
                 this.children.add(rbrack);
             } else {
                 //TODO error-k
+                Error error = new Error("k", beforeToken().getLine());
+                AllErrors.errors.add(error);
             }
         }
 

@@ -16,7 +16,7 @@ public class Parser {
     private final BufferedWriter errorWriter;
     private TokenStream tokenStream;
     private CompUnit rootUnit;
-    private final PriorityQueue<Error> errors = new PriorityQueue<>(new ErrorComparator());
+    private final PriorityQueue<Error> errors = AllErrors.errors;
     public Parser(PushbackReader reader, BufferedWriter writer, BufferedWriter errorWriter) {
         this.reader = reader;
         this.errorWriter = errorWriter;

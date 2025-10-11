@@ -1,5 +1,7 @@
 package frontend.unit.decl;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -45,6 +47,8 @@ public class VarDecl extends Node {
             addChild(Semicn);
         } else {
             //TODO error-i
+            Error error = new Error("i", beforeToken().getLine());
+            AllErrors.errors.add(error);
         }
     }
 }

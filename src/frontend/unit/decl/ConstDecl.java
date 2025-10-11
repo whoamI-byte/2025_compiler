@@ -1,5 +1,7 @@
 package frontend.unit.decl;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -15,7 +17,7 @@ public class ConstDecl extends Node {
 
     @Override
     public void parse() {
-        int line;
+        int errorLine;
         //"const"
         BasicToken constToken = new BasicToken(tokenStream);
         constToken.parse();
@@ -47,7 +49,9 @@ public class ConstDecl extends Node {
             addChild(semicToken);
         } else {
             //TODO error-i
-
+            errorLine = beforeToken().getLine();
+            Error error = new Error("i", errorLine);
+            AllErrors.errors.add(error);
         }
     }
 }

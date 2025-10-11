@@ -1,5 +1,7 @@
 package frontend.unit.exp;
 
+import frontend.AllErrors;
+import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
@@ -29,7 +31,9 @@ public class PrimaryExp extends Node {
                 rparent.parse();
                 addChild(rparent);
             } else {
-                //TODO error-k
+                // error-k
+                Error error = new Error("k", beforeToken().getLine());
+                AllErrors.errors.add(error);
             }
         } else if (getCurToken().getType() == Token.Type.INTCON) {
             Number number = new Number(tokenStream);

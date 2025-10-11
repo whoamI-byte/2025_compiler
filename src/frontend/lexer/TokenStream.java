@@ -42,4 +42,11 @@ public class TokenStream {
         }
         this.index = backStack.pop();
     }
+
+    public Token beforeToken() {
+        if (index == 0) {
+            return null;
+        }
+        return tokens.get(index - 1);
+    }
 }
