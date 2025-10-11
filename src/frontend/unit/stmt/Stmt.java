@@ -69,12 +69,12 @@ public class Stmt extends Node {
         cond.parse();
         addChild(cond);
 
-        if (getCurToken().getType() == Token.Type.RBRACE) {
+        if (getCurToken().getType() == Token.Type.RPARENT) {
             BasicToken rparent = new BasicToken(tokenStream);
             rparent.parse();
             addChild(rparent);
         } else {
-            //TODO error-j
+            // error-j
             Error error = new Error("j", beforeToken().getLine());
             AllErrors.errors.add(error);
         }
