@@ -10,7 +10,7 @@ import java.util.ArrayList;
 public class Node {
         protected boolean needPrint;
         protected Syntype syntype;
-        protected ArrayList<Node> children;
+        protected ArrayList<Node> children = new ArrayList<>();
         protected TokenStream tokenStream;
 
 

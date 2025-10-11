@@ -44,10 +44,19 @@ public class Token {
 
     private Type type;
     private String value;
+    private int line;
 
     public Token (Token.Type type, String value) {
         this.type = type;
         this.value = value;
+    }
+
+    public void setLine(int line) {
+        this.line = line;
+    }
+
+    public int getLine() {
+        return line;
     }
 
     public String getName() {

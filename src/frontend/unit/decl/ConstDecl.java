@@ -15,6 +15,7 @@ public class ConstDecl extends Node {
 
     @Override
     public void parse() {
+        int line;
         //"const"
         BasicToken constToken = new BasicToken(tokenStream);
         constToken.parse();
@@ -45,7 +46,8 @@ public class ConstDecl extends Node {
             semicToken.parse();
             addChild(semicToken);
         } else {
-            //TODO
+            //TODO error-i
+
         }
     }
 }

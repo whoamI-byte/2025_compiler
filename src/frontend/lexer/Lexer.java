@@ -2,6 +2,8 @@ package frontend.lexer;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.PriorityQueue;
+import frontend.Error;
 
 public class Lexer {
     private final ArrayList<Token> tokens = new ArrayList<>();
@@ -9,12 +11,11 @@ public class Lexer {
     private int curChar;
     private final StringBuilder nowString = new StringBuilder();
     private final PushbackReader reader;
-    private final BufferedWriter errorWriter;
-    private boolean error = false;
+    private final PriorityQueue<frontend.Error> errors;
 
-    public Lexer(PushbackReader reader, BufferedWriter errorWriter) {
+    public Lexer(PushbackReader reader, PriorityQueue<frontend.Error> errors) {
         this.reader = reader;
-        this.errorWriter = errorWriter;
+        this.errors = errors;
     }
 
     public void lexer() throws IOException {
@@ -49,6 +50,7 @@ public class Lexer {
                    continue;
                }
             }
+            token.setLine(nowLine);
             tokens.add(token);
         }
     }
@@ -138,9 +140,8 @@ public class Lexer {
                     return new Token(Token.Type.AND, "&&");
                 }
                 reader.unread(curChar);
-                error = true;
-                String str = nowLine + " a";
-                errorWriter.write( str);
+                Error error = new Error("a", nowLine);
+                errors.add(error);
                 return null;
             }
             case '|': {
@@ -149,9 +150,8 @@ public class Lexer {
                     return new Token(Token.Type.OR, "||");
                 }
                 reader.unread(curChar);
-                error = true;
-                String str = nowLine + " a";
-                errorWriter.write( str);
+                Error error = new Error("a", nowLine);
+                errors.add(error);
                 return null;
             }
             default: return null;
