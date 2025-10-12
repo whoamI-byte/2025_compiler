@@ -38,8 +38,10 @@ public class LOrExp extends Node {
         String str = '<' + syntype.name() + '>';
         for (Node child : children) {
             child.print(writer);
-            writer.write(str);
-            writer.newLine();
+            if (child instanceof LAndExp) {
+                writer.write(str);
+                writer.newLine();
+            }
         }
         if (!needPrint) {
             return;

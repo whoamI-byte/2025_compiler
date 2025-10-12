@@ -20,6 +20,13 @@ public class ConstInitVal extends Node {
             lebace.parse();
             this.addChild(lebace);
 
+            if (getCurToken().getType().equals(Token.Type.RBRACE)) {
+                BasicToken rbrace = new BasicToken(tokenStream);
+                rbrace.parse();
+                this.addChild(rbrace);
+                return;
+            }
+
             ConstExp constExp = new ConstExp(tokenStream);
             constExp.parse();
             addChild(constExp);

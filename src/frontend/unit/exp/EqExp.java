@@ -43,8 +43,10 @@ public class EqExp extends Node {
         String str = '<' + syntype.name() + '>';
         for (Node child : children) {
             child.print(writer);
-            writer.write(str);
-            writer.newLine();
+            if (child instanceof RelExp) {
+                writer.write(str);
+                writer.newLine();
+            }
         }
         if (!needPrint) {
             return;

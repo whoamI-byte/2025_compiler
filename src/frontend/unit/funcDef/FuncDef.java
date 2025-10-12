@@ -30,15 +30,21 @@ public class FuncDef extends Node {
         lparent.parse();
         addChild(lparent);
 
-        if (getCurToken().getType() == Token.Type.RPARENT) {
-            BasicToken rparent = new BasicToken(tokenStream);
-            rparent.parse();
-            addChild(rparent);
-        } else {
+        if (getCurToken().getType() == Token.Type.INTTK) {
             FuncFParams funcFParams = new FuncFParams(tokenStream);
             funcFParams.parse();
             addChild(funcFParams);
 
+            if (getCurToken().getType() == Token.Type.RPARENT) {
+                BasicToken rparent = new BasicToken(tokenStream);
+                rparent.parse();
+                addChild(rparent);
+            } else {
+                //TODO error-j
+                Error error = new Error("j", beforeToken().getLine());
+                AllErrors.errors.add(error);
+            }
+        } else {
             if (getCurToken().getType() == Token.Type.RPARENT) {
                 BasicToken rparent = new BasicToken(tokenStream);
                 rparent.parse();

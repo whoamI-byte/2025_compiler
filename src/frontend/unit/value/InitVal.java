@@ -20,6 +20,13 @@ public class InitVal extends Node {
             lbrace.parse();
             addChild(lbrace);
 
+            if (getCurToken().getType() == Token.Type.RBRACE) {
+                BasicToken rbrace = new BasicToken(tokenStream);
+                rbrace.parse();
+                addChild(rbrace);
+                return;
+            }
+
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);

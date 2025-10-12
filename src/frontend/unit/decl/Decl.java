@@ -14,19 +14,15 @@ public class Decl extends Node {
 
     @Override
     public void parse() {
-        while (getCurToken() != null) {
-            if (getCurToken().getType().equals(Token.Type.CONSTTK)) {
-                ConstDecl constDecl = new ConstDecl(tokenStream);
-                constDecl.parse();
-                addChild(constDecl);
-            } else if (getCurToken().getType().equals(Token.Type.STATICTK) ||
-            getCurToken().getType().equals(Token.Type.INTTK)) {
-                VarDecl varDecl = new VarDecl(tokenStream);
-                varDecl.parse();
-                addChild(varDecl);
-            } else {
-                break;
-            }
+        if (getCurToken().getType().equals(Token.Type.CONSTTK)) {
+            ConstDecl constDecl = new ConstDecl(tokenStream);
+            constDecl.parse();
+            addChild(constDecl);
+        } else if (getCurToken().getType().equals(Token.Type.STATICTK) ||
+                getCurToken().getType().equals(Token.Type.INTTK)) {
+            VarDecl varDecl = new VarDecl(tokenStream);
+            varDecl.parse();
+            addChild(varDecl);
         }
     }
 }

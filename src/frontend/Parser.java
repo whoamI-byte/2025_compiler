@@ -32,12 +32,14 @@ public class Parser {
         if (errors.isEmpty()) {
             rootUnit.print(writer);
         } else {
+            rootUnit.print(writer);
             printErrors();
         }
     }
 
     private void printErrors() throws IOException {
-        for (Error error : errors) {
+        while (!errors.isEmpty()) {
+            Error error = errors.poll();
             errorWriter.write(error.toString());
             errorWriter.newLine();
         }
