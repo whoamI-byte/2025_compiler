@@ -47,8 +47,7 @@ public class VarDecl extends Node {
             addChild(Semicn);
         } else {
             //TODO error-i
-            Error error = new Error("i", beforeToken().getLine());
-            AllErrors.errors.add(error);
+            AllErrors.addError("i", beforeToken().getLine());
         }
     }
 }

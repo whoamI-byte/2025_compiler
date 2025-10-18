@@ -18,6 +18,7 @@ public class PrimaryExp extends Node {
     @Override
     public void parse() {
         if (getCurToken().getType() == Token.Type.LPARENT) {
+            int leftLine = getCurToken().getLine();
             BasicToken lparent = new BasicToken(tokenStream);
             lparent.parse();
             addChild(lparent);
@@ -31,9 +32,8 @@ public class PrimaryExp extends Node {
                 rparent.parse();
                 addChild(rparent);
             } else {
-                // error-k
-                Error error = new Error("k", beforeToken().getLine());
-                AllErrors.errors.add(error);
+                // error-j
+                AllErrors.addError("j", leftLine);
             }
         } else if (getCurToken().getType() == Token.Type.INTCON) {
             Number number = new Number(tokenStream);

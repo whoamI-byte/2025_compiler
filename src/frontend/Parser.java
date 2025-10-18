@@ -7,6 +7,7 @@ import frontend.unit.CompUnit;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.PushbackReader;
+import java.util.Collection;
 import java.util.PriorityQueue;
 
 public class Parser {
@@ -16,7 +17,7 @@ public class Parser {
     private final BufferedWriter errorWriter;
     private TokenStream tokenStream;
     private CompUnit rootUnit;
-    private final PriorityQueue<Error> errors = AllErrors.errors;
+    private PriorityQueue<Error> errors = new PriorityQueue<>(new ErrorComparator());
     public Parser(PushbackReader reader, BufferedWriter writer, BufferedWriter errorWriter) {
         this.reader = reader;
         this.errorWriter = errorWriter;
@@ -29,6 +30,7 @@ public class Parser {
         tokenStream = new TokenStream(lexer.getTokens());
         rootUnit = new CompUnit(tokenStream);
         rootUnit.parse();
+        errors.addAll(AllErrors.getErrors());
         if (errors.isEmpty()) {
             rootUnit.print(writer);
         } else {

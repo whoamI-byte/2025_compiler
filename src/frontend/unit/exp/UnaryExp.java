@@ -37,6 +37,7 @@ public class UnaryExp extends Node {
         ident.parse();
         addChild(ident);
 
+        int leftLine = getCurToken().getLine();
         BasicToken lparen = new BasicToken(tokenStream);
         lparen.parse();
         addChild(lparen);
@@ -53,8 +54,7 @@ public class UnaryExp extends Node {
             addChild(rparen);
         } else {
             // error-j
-            Error error = new Error("j", beforeToken().getLine());
-            AllErrors.errors.add(error);
+            AllErrors.addError("j", leftLine);
         }
     }
 

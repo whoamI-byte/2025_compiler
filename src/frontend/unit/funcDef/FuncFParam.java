@@ -26,6 +26,7 @@ public class FuncFParam extends Node {
         addChild(ident);
 
         if (getCurToken().getType() == Token.Type.LBRACK) {
+            int leftLine = getCurToken().getLine();
             BasicToken lbrack = new BasicToken(tokenStream);
             lbrack.parse();
             addChild(lbrack);
@@ -36,8 +37,7 @@ public class FuncFParam extends Node {
                 addChild(rbrack);
             } else {
                 //TODO error-k
-                Error error = new Error("k", beforeToken().getLine());
-                AllErrors.errors.add(error);
+               AllErrors.addError("k", leftLine);
             }
         }
     }

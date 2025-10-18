@@ -49,9 +49,7 @@ public class ConstDecl extends Node {
             addChild(semicToken);
         } else {
             //TODO error-i
-            errorLine = beforeToken().getLine();
-            Error error = new Error("i", errorLine);
-            AllErrors.errors.add(error);
+            AllErrors.addError("i", beforeToken().getLine());
         }
     }
 }

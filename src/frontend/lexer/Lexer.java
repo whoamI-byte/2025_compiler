@@ -55,18 +55,6 @@ public class Lexer {
         }
     }
 
-    /*public void print() throws IOException {
-        if (error) {
-            return;
-        }
-            for (Token token : tokens) {
-                String str;
-                str = token.getName() + " " + token.getValue();
-                writer.write(str);
-                writer.newLine();
-            }
-    }*/
-
     private boolean isDigit(int ch) {
         return ch >= '0' && ch <= '9';
     }

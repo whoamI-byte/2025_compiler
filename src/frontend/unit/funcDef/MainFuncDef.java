@@ -26,14 +26,14 @@ public class MainFuncDef extends Node {
         mainToken.parse();
         addChild(mainToken);
 
+        int leftLine = getCurToken().getLine();
         BasicToken lparenToken = new BasicToken(tokenStream);
         lparenToken.parse();
         addChild(lparenToken);
 
         if (!(getCurToken().getType() == Token.Type.RPARENT)) {
             //TODO error-j
-            Error error = new Error("j", beforeToken().getLine());
-            AllErrors.errors.add(error);
+            AllErrors.addError("j", leftLine);
         } else {
             BasicToken rparenToken = new BasicToken(tokenStream);
             rparenToken.parse();

@@ -25,6 +25,7 @@ public class ConstDef extends Node {
         this.children.add(ident);
 
         if (getCurToken().getType().equals(Token.Type.LBRACK)) {
+            int nowLine = getCurToken().getLine();
             BasicToken lbrack = new BasicToken(tokenStream);
             lbrack.parse();
             this.children.add(lbrack);
@@ -39,8 +40,7 @@ public class ConstDef extends Node {
                 this.children.add(rbrack);
             } else {
                 //TODO error-k
-                Error error = new Error("k", beforeToken().getLine());
-                AllErrors.errors.add(error);
+                AllErrors.addError("k", nowLine);
             }
         }
 

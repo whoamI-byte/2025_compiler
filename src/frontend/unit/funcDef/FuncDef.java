@@ -26,6 +26,7 @@ public class FuncDef extends Node {
         ident.parse();
         addChild(ident);
 
+        int leftLine = getCurToken().getLine();
         BasicToken lparent =  new BasicToken(tokenStream);
         lparent.parse();
         addChild(lparent);
@@ -34,26 +35,15 @@ public class FuncDef extends Node {
             FuncFParams funcFParams = new FuncFParams(tokenStream);
             funcFParams.parse();
             addChild(funcFParams);
+        }
 
-            if (getCurToken().getType() == Token.Type.RPARENT) {
-                BasicToken rparent = new BasicToken(tokenStream);
-                rparent.parse();
-                addChild(rparent);
-            } else {
-                //TODO error-j
-                Error error = new Error("j", beforeToken().getLine());
-                AllErrors.errors.add(error);
-            }
+        if (getCurToken().getType() == Token.Type.RPARENT) {
+            BasicToken rparent = new BasicToken(tokenStream);
+            rparent.parse();
+            addChild(rparent);
         } else {
-            if (getCurToken().getType() == Token.Type.RPARENT) {
-                BasicToken rparent = new BasicToken(tokenStream);
-                rparent.parse();
-                addChild(rparent);
-            } else {
-                //TODO error-j
-                Error error = new Error("j", beforeToken().getLine());
-                AllErrors.errors.add(error);
-            }
+            //TODO error-j
+            AllErrors.addError("j", leftLine);
         }
 
         Block block = new Block(tokenStream);
