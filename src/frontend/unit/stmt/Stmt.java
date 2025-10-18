@@ -184,24 +184,18 @@ public class Stmt extends Node {
         returnToken.parse();
         addChild(returnToken);
 
-        if (getCurToken().getType() != Token.Type.SEMICN) {
+        if (isExp()) {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
-
-            if (getCurToken().getType() != Token.Type.SEMICN) {
-                //error-i
-                Error error = new Error("i", beforeToken().getLine());
-                AllErrors.errors.add(error);
-            } else {
-                BasicToken semicnToken = new BasicToken(tokenStream);
-                semicnToken.parse();
-                addChild(semicnToken);
-            }
-        } else {
+        }
+        if (getCurToken().getType() == Token.Type.SEMICN) {
             BasicToken semicnToken = new BasicToken(tokenStream);
             semicnToken.parse();
             addChild(semicnToken);
+        } else {
+            Error error = new Error("i", beforeToken().getLine());
+            AllErrors.errors.add(error);
         }
     }
 
@@ -293,5 +287,14 @@ public class Stmt extends Node {
             Error error = new Error("i", beforeToken().getLine());
             AllErrors.errors.add(error);
         }
+    }
+
+    private boolean isExp() {
+        return getCurToken().getType() == Token.Type.PLUS ||
+                getCurToken().getType() == Token.Type.MINU ||
+                getCurToken().getType() == Token.Type.NOT ||
+                getCurToken().getType() == Token.Type.IDENFR ||
+                getCurToken().getType() == Token.Type.LPARENT ||
+                getCurToken().getType() == Token.Type.INTCON;
     }
 }

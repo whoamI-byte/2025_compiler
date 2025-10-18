@@ -16,4 +16,8 @@ public class Error {
     public int getLine() {
         return line;
     }
+
+    public String getType() {
+        return type;
+    }
 }
