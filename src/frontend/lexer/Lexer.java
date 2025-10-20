@@ -41,7 +41,7 @@ public class Lexer {
             } else if (isDigit(curChar)) {
                 token = getNum(curChar);
                 nowString.delete(0, nowString.length());
-            } else if (isChar(curChar)) {
+            } else if (isChar(curChar) || curChar == '_') {
                 token = getString(curChar);
                 nowString.delete(0, nowString.length());
             } else {
@@ -156,7 +156,7 @@ public class Lexer {
     }
 
     private Token getString(int curChar) throws IOException {
-            while(isChar(curChar) || isDigit(curChar) || curChar == 95) {
+            while(isChar(curChar) || isDigit(curChar) || curChar == '_') {
                 nowString.append((char) curChar);
                 curChar = reader.read();
             }
