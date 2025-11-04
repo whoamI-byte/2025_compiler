@@ -7,6 +7,8 @@ import frontend.unit.Syntype;
 import frontend.unit.decl.Decl;
 import frontend.unit.stmt.Stmt;
 
+import java.util.ArrayList;
+
 public class BlockItem extends Node {
     public BlockItem(TokenStream tokenStream) {
         super(false, Syntype.BlockItem);
@@ -26,5 +28,9 @@ public class BlockItem extends Node {
             stmt.parse();
             addChild(stmt);
         }
+    }
+
+    public Node getContent() {
+        return children.get(0);
     }
 }

@@ -206,14 +206,14 @@ public class Lexer {
     }
 
     private void comment(int curChar) throws IOException{
-        while (curChar != '\n'){
+        while (curChar != '\n' && curChar != -1){
             curChar = reader.read();
         }
         nowLine++;
     }
 
     private void multiComment(int curChar) throws IOException{
-        while (true) {
+        while (curChar != -1) {
             curChar = reader.read();
             if (curChar == '\n') {
                 nowLine++;

@@ -1,16 +1,22 @@
 package frontend.unit.funcDef;
 
 import frontend.AllErrors;
-import frontend.Error;
 import frontend.lexer.Token;
 import frontend.lexer.TokenStream;
 import frontend.unit.Node;
 import frontend.unit.Syntype;
 import frontend.unit.block.Block;
 import frontend.unit.token.BasicToken;
+import midend.symbol.FuncSymbol;
+import midend.symbol.Symbol;
+import midend.symbol.SymbolType;
+
+import java.util.ArrayList;
 
 public class FuncDef extends Node {
-
+    private ArrayList<Symbol> symbols = new ArrayList<Symbol>();
+    private FuncSymbol funcSymbol;
+    private Block block;
     public FuncDef(TokenStream tokenStream) {
         super(true, Syntype.FuncDef);
         setTokenStream(tokenStream);
@@ -35,6 +41,7 @@ public class FuncDef extends Node {
             FuncFParams funcFParams = new FuncFParams(tokenStream);
             funcFParams.parse();
             addChild(funcFParams);
+            symbols = funcFParams.getFormalParams();
         }
 
         if (getCurToken().getType() == Token.Type.RPARENT) {
@@ -49,5 +56,26 @@ public class FuncDef extends Node {
         Block block = new Block(tokenStream);
         block.parse();
         addChild(block);
+        this.block = block;
+        //TODO还需要处理这里的定义
+
+        if (funcType.isInt()) {
+            funcSymbol = new FuncSymbol(ident.getName(), SymbolType.IntFunc);
+        } else {
+            funcSymbol = new FuncSymbol(ident.getName(), SymbolType.VoidFunc);
+        }
+        funcSymbol.setLine(ident.getLine());
+    }
+
+    public FuncSymbol getFuncSymbol(){
+        return funcSymbol;
+    }
+
+    public ArrayList<Symbol> getSymbols(){
+        return symbols;
+    }
+
+    public Block getBlock(){
+        return  block;
     }
 }

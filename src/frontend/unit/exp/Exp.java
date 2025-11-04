@@ -16,4 +16,8 @@ public class Exp extends Node {
         addExp.parse();
         addChild(addExp);
     }
+
+    public AddExp getAddExp() {
+        return (AddExp) children.get(0);
+    }
 }

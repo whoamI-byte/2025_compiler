@@ -28,4 +28,12 @@ public class BasicToken extends Node {
         writer.write(str);
         writer.newLine();
     }
+
+    public String getName() {
+        return token.getValue();
+    }
+
+    public int getLine() {
+        return token.getLine();
+    }
 }

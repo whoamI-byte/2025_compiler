@@ -7,7 +7,6 @@ import frontend.unit.CompUnit;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.PushbackReader;
-import java.util.Collection;
 import java.util.PriorityQueue;
 
 public class Parser {
@@ -30,6 +29,9 @@ public class Parser {
         tokenStream = new TokenStream(lexer.getTokens());
         rootUnit = new CompUnit(tokenStream);
         rootUnit.parse();
+        if (writer == null) {
+            return;
+        }//语法分析输出的开关
         errors.addAll(AllErrors.getErrors());
         if (errors.isEmpty()) {
             rootUnit.print(writer);
@@ -37,6 +39,10 @@ public class Parser {
             rootUnit.print(writer);
             printErrors();
         }
+    }
+
+    public CompUnit getRootUnit() {
+        return rootUnit;
     }
 
     private void printErrors() throws IOException {

@@ -8,8 +8,10 @@ import frontend.unit.Node;
 import frontend.unit.Syntype;
 import frontend.unit.token.BasicToken;
 
-public class ConstDecl extends Node {
+import java.util.ArrayList;
 
+public class ConstDecl extends Node {
+    private ArrayList<Def> defs = new ArrayList<>();
     public ConstDecl(TokenStream tokenStream) {
         super(true, Syntype.ConstDecl);
         setTokenStream(tokenStream);
@@ -17,7 +19,6 @@ public class ConstDecl extends Node {
 
     @Override
     public void parse() {
-        int errorLine;
         //"const"
         BasicToken constToken = new BasicToken(tokenStream);
         constToken.parse();
@@ -31,6 +32,7 @@ public class ConstDecl extends Node {
         ConstDef ConstDef = new ConstDef(tokenStream);
         ConstDef.parse();
         addChild(ConstDef);
+        defs.add(ConstDef.getDef());
 
         while(getCurToken().getType().equals(Token.Type.COMMA)) {
             BasicToken basicToken = new BasicToken(tokenStream);
@@ -40,6 +42,7 @@ public class ConstDecl extends Node {
             ConstDef = new ConstDef(tokenStream);
             ConstDef.parse();
             addChild(ConstDef);
+            defs.add(ConstDef.getDef());
         }
 
         //处理分号缺失错误
@@ -51,5 +54,9 @@ public class ConstDecl extends Node {
             //TODO error-i
             AllErrors.addError("i", beforeToken().getLine());
         }
+    }
+
+    public ArrayList<Def> getDefs() {
+        return defs;
     }
 }

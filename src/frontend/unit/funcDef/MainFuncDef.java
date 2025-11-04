@@ -10,7 +10,7 @@ import frontend.unit.block.Block;
 import frontend.unit.token.BasicToken;
 
 public class MainFuncDef extends Node {
-
+    private Block block;
     public MainFuncDef(TokenStream tokenStream) {
         super(true, Syntype.MainFuncDef);
         setTokenStream(tokenStream);
@@ -43,5 +43,10 @@ public class MainFuncDef extends Node {
         Block block = new Block(tokenStream);
         block.parse();
         addChild(block);
+        this.block = block;
+    }
+
+    public Block getBlock() {
+        return block;
     }
 }

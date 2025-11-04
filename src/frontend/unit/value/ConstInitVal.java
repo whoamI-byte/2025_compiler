@@ -7,7 +7,10 @@ import frontend.unit.Syntype;
 import frontend.unit.exp.ConstExp;
 import frontend.unit.token.BasicToken;
 
+import java.util.ArrayList;
+
 public class ConstInitVal extends Node {
+    private ArrayList<ConstExp> values = new ArrayList<>();
     public ConstInitVal(TokenStream tokenStream) {
         super(true, Syntype.ConstInitVal);
         setTokenStream(tokenStream);
@@ -30,6 +33,7 @@ public class ConstInitVal extends Node {
             ConstExp constExp = new ConstExp(tokenStream);
             constExp.parse();
             addChild(constExp);
+            values.add(constExp);
 
             while (getCurToken().getType().equals(Token.Type.COMMA)) {
                 BasicToken comma = new BasicToken(tokenStream);
@@ -39,6 +43,7 @@ public class ConstInitVal extends Node {
                 ConstExp constExp2 = new ConstExp(tokenStream);
                 constExp2.parse();
                 addChild(constExp2);
+                values.add(constExp2);
             }
 
             BasicToken ribace = new BasicToken(tokenStream);
@@ -48,6 +53,11 @@ public class ConstInitVal extends Node {
             ConstExp constExp = new ConstExp(tokenStream);
             constExp.parse();
             addChild(constExp);
+            values.add(constExp);
         }
+    }
+
+    public ArrayList<ConstExp> getValues() {
+        return values;
     }
 }

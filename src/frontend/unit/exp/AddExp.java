@@ -8,8 +8,11 @@ import frontend.unit.token.BasicToken;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class AddExp extends Node {
+    private ArrayList<MulExp> mulExps = new ArrayList<>();
+    private ArrayList<BasicToken> ops = new ArrayList<>();
     public AddExp(TokenStream tokenStream) {
         super(false, Syntype.AddExp);
         setTokenStream(tokenStream);
@@ -21,15 +24,18 @@ public class AddExp extends Node {
         MulExp mulExp = new MulExp(tokenStream);
         mulExp.parse();
         addChild(mulExp);
+        mulExps.add(mulExp);
 
         while (isOp()) {
             BasicToken op = new BasicToken(tokenStream);
             op.parse();
             addChild(op);
+            ops.add(op);
 
             MulExp mulExp2 = new MulExp(tokenStream);
             mulExp2.parse();
             addChild(mulExp2);
+            mulExps.add(mulExp2);
         }
     }
 
@@ -53,5 +59,13 @@ public class AddExp extends Node {
         }
         writer.write(str);
         writer.newLine();
+    }
+
+    public ArrayList<BasicToken> getOps() {
+        return ops;
+    }
+
+    public ArrayList<MulExp> getMulExps() {
+        return mulExps;
     }
 }

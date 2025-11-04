@@ -12,7 +12,34 @@ import frontend.unit.exp.Exp;
 import frontend.unit.exp.LVal;
 import frontend.unit.token.BasicToken;
 
+import java.util.ArrayList;
+
 public class Stmt extends Node {
+    public enum Type {
+        ASSIGN,
+        EXP,
+        BLOCK,
+        IF,
+        FOR,
+        BREAK,
+        CONTINUE,
+        RETURN,
+        PRINTF
+    }
+    private Type type;
+    private Block block;
+    private LVal lval;
+    private Exp exp = null;
+    private Cond cond = null;
+    private ForStmt forStmt1 = null;
+    private ForStmt forStmt2 = null;
+    private Stmt stmt1 = null;
+    private Stmt stmt2 = null;
+    private BasicToken strConst;
+    private ArrayList<Exp> printExps = new ArrayList<>();
+    private int bcLine;
+    private int returnLine;
+
     public Stmt(TokenStream tokenStream) {
         super(true, Syntype.Stmt);
         setTokenStream(tokenStream);
@@ -24,18 +51,26 @@ public class Stmt extends Node {
             Block block = new Block(tokenStream);
             block.parse();
             addChild(block);
+            type = Type.BLOCK;
+            this.block = block;
         } else if (getCurToken().getType() == Token.Type.IFTK) {
             parseIf();
+            type = Type.IF;
         } else if (getCurToken().getType() == Token.Type.FORTK) {
             parseFor();
+            type = Type.FOR;
         } else if (getCurToken().getType() == Token.Type.BREAKTK) {
             parseBreak();
+            type = Type.BREAK;
         } else if (getCurToken().getType() == Token.Type.CONTINUETK) {
             parseContinue();
+            type = Type.CONTINUE;
         } else if (getCurToken().getType() == Token.Type.RETURNTK) {
             parseReturn();
+            type = Type.RETURN;
         } else if (getCurToken().getType() == Token.Type.PRINTFTK) {
             parsePrintf();
+            type = Type.PRINTF;
         } else {
             if (getCurToken().getType() == Token.Type.SEMICN) {
                 parseExp();
@@ -50,13 +85,19 @@ public class Stmt extends Node {
                     goBack();
                     AllErrors.goBack();
                     parseAssign();
+                    type = Type.ASSIGN;
                 } else {
                     goBack();
                     AllErrors.goBack();
                     parseExp();
+                    type = Type.EXP;
                 }
             }
         }
+    }
+
+    public Type getType() {
+        return type;
     }
 
     private void parseIf() {
@@ -71,6 +112,7 @@ public class Stmt extends Node {
         Cond cond = new Cond(tokenStream);
         cond.parse();
         addChild(cond);
+        this.cond = cond;
 
         if (getCurToken().getType() == Token.Type.RPARENT) {
             BasicToken rparent = new BasicToken(tokenStream);
@@ -84,6 +126,7 @@ public class Stmt extends Node {
         Stmt stmt = new Stmt(tokenStream);
         stmt.parse();
         addChild(stmt);
+        this.stmt1 = stmt;
 
         if (getCurToken().getType() == Token.Type.ELSETK) {
             BasicToken elSetToken = new BasicToken(tokenStream);
@@ -93,6 +136,7 @@ public class Stmt extends Node {
             Stmt stmt2 = new Stmt(tokenStream);
             stmt2.parse();
             addChild(stmt2);
+            this.stmt2 = stmt2;
         }
     }
 
@@ -109,6 +153,7 @@ public class Stmt extends Node {
             ForStmt forStmt = new ForStmt(tokenStream);
             forStmt.parse();
             addChild(forStmt);
+            this.forStmt1 = forStmt;
         }
         BasicToken semicnToken = new BasicToken(tokenStream);
         semicnToken.parse();
@@ -118,6 +163,7 @@ public class Stmt extends Node {
             Cond cond = new Cond(tokenStream);
             cond.parse();
             addChild(cond);
+            this.cond = cond;
         }
 
         semicnToken = new BasicToken(tokenStream);
@@ -128,6 +174,7 @@ public class Stmt extends Node {
             ForStmt forStmt = new ForStmt(tokenStream);
             forStmt.parse();
             addChild(forStmt);
+            this.forStmt2 = forStmt;
 
             if (getCurToken().getType() != Token.Type.RPARENT) {
                 //TODO error-j
@@ -146,12 +193,14 @@ public class Stmt extends Node {
         Stmt stmt = new Stmt(tokenStream);
         stmt.parse();
         addChild(stmt);
+        this.stmt1 = stmt;
     }
 
     private void parseBreak() {
         BasicToken breakToken = new BasicToken(tokenStream);
         breakToken.parse();
         addChild(breakToken);
+        bcLine = breakToken.getLine();
 
         if (getCurToken().getType() != Token.Type.SEMICN) {
             //TODO error-i
@@ -167,6 +216,7 @@ public class Stmt extends Node {
         BasicToken continueToken = new BasicToken(tokenStream);
         continueToken.parse();
         addChild(continueToken);
+        bcLine = continueToken.getLine();
 
         if (getCurToken().getType() != Token.Type.SEMICN) {
             //TODO error-i
@@ -182,6 +232,7 @@ public class Stmt extends Node {
         BasicToken returnToken = new BasicToken(tokenStream);
         returnToken.parse();
         addChild(returnToken);
+        returnLine = returnToken.getLine();
 
         if (isExp()) {
             Exp exp = new Exp(tokenStream);
@@ -210,6 +261,7 @@ public class Stmt extends Node {
         BasicToken stringToken = new BasicToken(tokenStream);
         stringToken.parse();
         addChild(stringToken);
+        this.strConst = stringToken;
 
         while (getCurToken().getType() == Token.Type.COMMA) {
             BasicToken commaToken = new BasicToken(tokenStream);
@@ -219,6 +271,7 @@ public class Stmt extends Node {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
+            printExps.add(exp);
         }
 
         if (getCurToken().getType() != Token.Type.RPARENT) {
@@ -245,6 +298,7 @@ public class Stmt extends Node {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
+            this.exp = exp;
         }
         if (getCurToken().getType() == Token.Type.SEMICN) {
             BasicToken semicnToken = new BasicToken(tokenStream);
@@ -259,6 +313,7 @@ public class Stmt extends Node {
         LVal lVal = new LVal(tokenStream);
         lVal.parse();
         addChild(lVal);
+        this.lval = lVal;
 
         BasicToken assignToken = new BasicToken(tokenStream);
         assignToken.parse();
@@ -267,6 +322,7 @@ public class Stmt extends Node {
         Exp exp = new Exp(tokenStream);
         exp.parse();
         addChild(exp);
+        this.exp = exp;
 
         if (getCurToken().getType() == Token.Type.SEMICN) {
             BasicToken semicnToken = new BasicToken(tokenStream);
@@ -285,5 +341,53 @@ public class Stmt extends Node {
                 getCurToken().getType() == Token.Type.IDENFR ||
                 getCurToken().getType() == Token.Type.LPARENT ||
                 getCurToken().getType() == Token.Type.INTCON;
+    }
+
+    public Block getBlock() {
+        return block;
+    }
+
+    public LVal getLval() {
+        return lval;
+    }
+
+    public Exp getExp() {
+        return exp;
+    }
+
+    public Cond getCond() {
+        return cond;
+    }
+
+    public ForStmt getForStmt1() {
+        return forStmt1;
+    }
+
+    public ForStmt getForStmt2() {
+        return forStmt2;
+    }
+
+    public Stmt getStmt1() {
+        return stmt1;
+    }
+
+    public Stmt getStmt2() {
+        return stmt2;
+    }
+
+    public BasicToken getStrConst() {
+        return strConst;
+    }
+
+    public ArrayList<Exp> getPrintExps() {
+        return printExps;
+    }
+
+    public int getReturnLine() {
+        return returnLine;
+    }
+
+    public int getBcLine() {
+        return bcLine;
     }
 }

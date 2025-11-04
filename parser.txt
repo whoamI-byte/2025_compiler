@@ -1,0 +1,28 @@
+INTTK int
+MAINTK main
+LPARENT (
+RPARENT )
+LBRACE {
+INTTK int
+IDENFR _asad
+<VarDef>
+SEMICN ;
+<VarDecl>
+RBRACE }
+<Block>
+<MainFuncDef>
+<CompUnit>
+INTTK int
+MAINTK main
+LPARENT (
+RPARENT )
+LBRACE {
+INTTK int
+IDENFR _asad
+<VarDef>
+SEMICN ;
+<VarDecl>
+RBRACE }
+<Block>
+<MainFuncDef>
+<CompUnit>

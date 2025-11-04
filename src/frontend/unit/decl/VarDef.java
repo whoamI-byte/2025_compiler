@@ -11,7 +11,7 @@ import frontend.unit.token.BasicToken;
 import frontend.unit.value.InitVal;
 
 public class VarDef extends Node {
-
+    private Def def;
     public VarDef(TokenStream tokenStream) {
         super(true, Syntype.VarDef);
         setTokenStream(tokenStream);
@@ -19,11 +19,13 @@ public class VarDef extends Node {
 
     @Override
     public void parse() {
+        boolean isArray = false;
         BasicToken ident = new BasicToken(tokenStream);
         ident.parse();
         addChild(ident);
 
         if (getCurToken().getType() == Token.Type.LBRACK) {
+            isArray = true;
             int leftLine = getCurToken().getLine();
             BasicToken lbrack = new BasicToken(tokenStream);
             lbrack.parse();
@@ -52,5 +54,15 @@ public class VarDef extends Node {
             initVal.parse();
             addChild(initVal);
         }
+        if (isArray) {
+            def = new Def(ident.getName(), 2);
+        } else {
+            def = new Def(ident.getName(), 1);
+        }
+        def.setLine(ident.getLine());
+    }
+
+    public Def getDef() {
+        return def;
     }
 }
