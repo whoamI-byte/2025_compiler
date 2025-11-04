@@ -8,8 +8,11 @@ import frontend.unit.token.BasicToken;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class EqExp extends Node {
+    private ArrayList<RelExp>  relExps = new ArrayList<>();
+    private ArrayList<BasicToken> ops = new ArrayList<>();
     public EqExp(TokenStream tokenStream) {
         super(false, Syntype.EqExp);
         setTokenStream(tokenStream);
@@ -21,16 +24,27 @@ public class EqExp extends Node {
         RelExp relExp = new RelExp(tokenStream);
         relExp.parse();
         addChild(relExp);
+        relExps.add(relExp);
 
         while (isOp()) {
             BasicToken token = new BasicToken(tokenStream);
             token.parse();
             addChild(token);
+            ops.add(token);
 
             RelExp relExp2 = new RelExp(tokenStream);
             relExp2.parse();
             addChild(relExp2);
+            relExps.add(relExp2);
         }
+    }
+
+    public ArrayList<BasicToken> getOps() {
+        return ops;
+    }
+
+    public ArrayList<RelExp> getRelExps() {
+        return relExps;
     }
 
     private boolean isOp() {

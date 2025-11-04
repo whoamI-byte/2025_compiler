@@ -39,6 +39,7 @@ public class Stmt extends Node {
     private ArrayList<Exp> printExps = new ArrayList<>();
     private int bcLine;
     private int returnLine;
+    private int printLine;
 
     public Stmt(TokenStream tokenStream) {
         super(true, Syntype.Stmt);
@@ -252,6 +253,7 @@ public class Stmt extends Node {
         BasicToken printfToken = new BasicToken(tokenStream);
         printfToken.parse();
         addChild(printfToken);
+        printLine = printfToken.getLine();
 
         int leftLine = getCurToken().getLine();
         BasicToken lparent = new BasicToken(tokenStream);
@@ -389,5 +391,9 @@ public class Stmt extends Node {
 
     public int getBcLine() {
         return bcLine;
+    }
+
+    public int getPrintLine() {
+        return printLine;
     }
 }

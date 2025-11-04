@@ -13,11 +13,16 @@ public class VisitorMulExp {
         ArrayList<BasicToken> ops = mulExp.getOps();
         ArrayList<UnaryExp> unaryExps = mulExp.getUnaryExps();
         UnaryExp firstUnaryExp = unaryExps.get(0);
-        VisitorUnaryExp.visit(firstUnaryExp);
-        for (int i = 1; i < unaryExps.size(); i++) {
-            UnaryExp unaryExp = unaryExps.get(i);
-            VisitorUnaryExp.visit(unaryExp);
-            //
+        if (unaryExps.size() == 1) {
+            return VisitorUnaryExp.visit(firstUnaryExp);
+        } else {
+            VisitorUnaryExp.visit(firstUnaryExp);
+            for (int i = 1; i < unaryExps.size(); i++) {
+                UnaryExp unaryExp = unaryExps.get(i);
+                VisitorUnaryExp.visit(unaryExp);
+                //
+            }
+            return SymbolType.Int;
         }
     }
 }

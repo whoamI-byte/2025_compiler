@@ -8,9 +8,12 @@ import frontend.unit.token.BasicToken;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.GregorianCalendar;
 
 public class RelExp extends Node {
+    private ArrayList<BasicToken> ops = new ArrayList<>();
+    private ArrayList<AddExp>  addExps = new ArrayList<>();
     public RelExp(TokenStream tokenStream) {
         super(false, Syntype.RelExp);
         setTokenStream(tokenStream);
@@ -22,16 +25,27 @@ public class RelExp extends Node {
         AddExp addExp = new AddExp(tokenStream);
         addExp.parse();
         addChild(addExp);
+        addExps.add(addExp);
 
         while (isOp()) {
             BasicToken op = new BasicToken(tokenStream);
             op.parse();
             addChild(op);
+            ops.add(op);
 
             AddExp addExp2 = new AddExp(tokenStream);
             addExp2.parse();
             addChild(addExp2);
+            addExps.add(addExp2);
         }
+    }
+
+    public ArrayList<BasicToken> getOps() {
+        return ops;
+    }
+
+    public ArrayList<AddExp> getAddExps() {
+        return addExps;
     }
 
     private boolean isOp() {

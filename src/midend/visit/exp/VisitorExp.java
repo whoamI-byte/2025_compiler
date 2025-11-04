@@ -6,6 +6,6 @@ import midend.symbol.SymbolType;
 public class VisitorExp {
 
     public static SymbolType visit(Exp exp) {
-        VisitorAddExp.visit(exp.getAddExp());
+        return VisitorAddExp.visit(exp.getAddExp());
     }
 }

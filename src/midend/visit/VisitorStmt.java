@@ -1,14 +1,20 @@
 package midend.visit;
 
 import frontend.AllErrors;
-import frontend.unit.exp.Exp;
-import frontend.unit.exp.LVal;
+import frontend.unit.exp.*;
+import frontend.unit.stmt.ForStmt;
 import frontend.unit.stmt.Stmt;
+import frontend.unit.token.BasicToken;
 import midend.symbol.Symbol;
 import midend.symbol.SymbolControl;
 import midend.symbol.SymbolType;
+import midend.visit.exp.VisitorAddExp;
 import midend.visit.exp.VisitorExp;
 import midend.visit.exp.VisitorLVal;
+
+import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class VisitorStmt {
 
@@ -45,21 +51,47 @@ public class VisitorStmt {
     }
 
     private static void visitFor(Stmt stmt) {
+        ForStmt forStmt1 = stmt.getForStmt1();
+        ForStmt forStmt2 = stmt.getForStmt2();
+        Cond cond = stmt.getCond();
 
+        if (forStmt1 != null) {
+            visitForStmt(forStmt1);
+        }
+        if (cond != null) {
+            visitCond(cond);
+        }
+        if (forStmt2 != null) {
+            visitForStmt(forStmt2);
+        }
+
+        Stmt stmt1 = stmt.getStmt1();
+        VisitorStmt.visit(stmt1);
     }
 
     private static void visitAssign(Stmt stmt) {
         LVal lVal = stmt.getLval();
-        SymbolType type = VisitorLVal.visit(lVal);
+        VisitorLVal.visit(lVal);
         Symbol symbol = VisitorLVal.getSymbol();
-        if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
-            AllErrors.addError("h", lVal.getLine());
+        if (symbol != null) {
+            if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
+                AllErrors.addError("h", lVal.getLine());
+            }
         }
         VisitorExp.visit(stmt.getExp());
     }
 
     private static void visitIf(Stmt stmt) {
+        Cond cond = stmt.getCond();
+        visitCond(cond);
 
+        Stmt stmt1 = stmt.getStmt1();
+        VisitorStmt.visit(stmt1);
+
+        Stmt stmt2 = stmt.getStmt2();
+        if (stmt2 != null) {
+            VisitorStmt.visit(stmt2);
+        }
     }
 
     private static void visitExp(Stmt stmt) {
@@ -87,7 +119,64 @@ public class VisitorStmt {
     }
 
     private static void visitPrintf(Stmt stmt) {
-
+        BasicToken strConst = stmt.getStrConst();
+        Pattern pattern = Pattern.compile("%d");
+        Matcher matcher = pattern.matcher(strConst.getName());
+        int count = 0;
+        while (matcher.find()) {
+            count++;
+        }
+        ArrayList<Exp> exps = stmt.getPrintExps();
+        for (Exp exp : exps) {
+            VisitorExp.visit(exp);
+        }
+        if (exps.size() != count) {
+            AllErrors.addError("l", stmt.getPrintLine());
+        }
     }
 
+    private static void visitForStmt(ForStmt stmt) {
+        ArrayList<LVal> lVals = stmt.getLVals();
+        ArrayList<Exp> exps = stmt.getExps();
+        for (int j = 0; j < lVals.size(); j++) {
+            LVal lVal = lVals.get(j);
+            Exp exp = exps.get(j);
+            VisitorLVal.visit(lVal);
+            Symbol symbol = VisitorLVal.getSymbol();
+            if (symbol != null) {
+                if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
+                    AllErrors.addError("h", lVal.getLine());
+                }
+            }
+            VisitorExp.visit(exp);
+        }
+    }
+
+    private static void visitCond(Cond cond) {
+        visitLOr(cond.getLOrExp());
+    }
+
+    private static void visitLOr(LOrExp lOrExp) {
+        for (LAndExp lAndExp : lOrExp.getAndExps()) {
+            visitLAnd(lAndExp);
+        }
+    }
+
+    private static void visitLAnd(LAndExp lAndExp) {
+        for (EqExp eqExp : lAndExp.getEqExps()) {
+            visitEq(eqExp);
+        }
+    }
+
+    public static void visitEq(EqExp eqExp) {
+        for (RelExp relExp : eqExp.getRelExps()) {
+            visitRel(relExp);
+        }
+    }
+
+    public static void visitRel(RelExp relExp) {
+        for (AddExp addExp : relExp.getAddExps()) {
+            VisitorAddExp.visit(addExp);
+        }
+    }
 }

@@ -16,4 +16,8 @@ public class Cond extends Node {
         lOrExp.parse();
         addChild(lOrExp);
     }
+
+    public LOrExp getLOrExp() {
+        return (LOrExp) children.get(0);
+    }
 }

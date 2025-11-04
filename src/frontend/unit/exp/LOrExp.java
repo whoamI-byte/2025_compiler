@@ -8,8 +8,10 @@ import frontend.unit.token.BasicToken;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class LOrExp extends Node {
+    private ArrayList<LAndExp> andExps = new ArrayList<>();
     public LOrExp(TokenStream tokenStream) {
         super(false, Syntype.LOrExp);
         setTokenStream(tokenStream);
@@ -21,6 +23,7 @@ public class LOrExp extends Node {
         LAndExp lAndExp = new LAndExp(tokenStream);
         lAndExp.parse();
         addChild(lAndExp);
+        andExps.add(lAndExp);
 
         while (getCurToken().getType() == Token.Type.OR) {
             BasicToken orToken = new BasicToken(tokenStream);
@@ -30,6 +33,7 @@ public class LOrExp extends Node {
             LAndExp lAndExp2 = new LAndExp(tokenStream);
             lAndExp2.parse();
             addChild(lAndExp2);
+            andExps.add(lAndExp2);
         }
     }
 
@@ -48,5 +52,9 @@ public class LOrExp extends Node {
         }
         writer.write(str);
         writer.newLine();
+    }
+
+    public  ArrayList<LAndExp> getAndExps() {
+        return andExps;
     }
 }
