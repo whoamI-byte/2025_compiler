@@ -9,6 +9,7 @@ public class SymbolTable {
     private final int order;
     private final ArrayList<Symbol> symbols = new ArrayList<>();
     private final HashMap<String, Symbol> symbolTable = new HashMap<>();
+    private final HashMap<String, FuncSymbol> funcSymbolTable = new HashMap<>();
     private final SymbolTable father;
 
     public SymbolTable(int depth, SymbolTable father) {
@@ -18,12 +19,23 @@ public class SymbolTable {
     }
 
     public boolean addSymbol(Symbol symbol) {
-        if (symbolTable.containsKey(symbol.getName())) {
-            return false;
+        if (symbol instanceof FuncSymbol) {
+            FuncSymbol funcSymbol = (FuncSymbol) symbol;
+            if (funcSymbolTable.containsKey(funcSymbol.getName())) {
+                return false;
+            } else {
+                symbols.add(funcSymbol);
+                funcSymbolTable.put(funcSymbol.getName(), funcSymbol);
+                return true;
+            }
         } else {
-            symbols.add(symbol);
-            symbolTable.put(symbol.getName(), symbol);
-            return true;
+            if (symbolTable.containsKey(symbol.getName())) {
+                return false;
+            } else {
+                symbols.add(symbol);
+                symbolTable.put(symbol.getName(), symbol);
+                return true;
+            }
         }
     }
 
@@ -33,6 +45,17 @@ public class SymbolTable {
         } else {
             if (depth > 1) {
                 return father.getSymbol(name);
+            }
+            return null;
+        }
+    }
+
+    public FuncSymbol getFuncSymbol(String name) {
+        if (funcSymbolTable.containsKey(name)) {
+            return funcSymbolTable.get(name);
+        } else {
+            if (depth > 1) {
+                return father.getFuncSymbol(name);
             }
             return null;
         }

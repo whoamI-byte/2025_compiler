@@ -10,6 +10,7 @@ public class Compiler {
         BufferedWriter writer = new BufferedWriter(new FileWriter("symbol.txt", true));
         BufferedWriter errorWriter = new BufferedWriter(new FileWriter("error.txt", true));
         SymbolControl.setWriter(writer);
+        SymbolControl.setErrorWriter(errorWriter);
         Parser parser = new Parser(reader, null, errorWriter);
         parser.parse();
         Visitor visitor = new Visitor(parser.getRootUnit());

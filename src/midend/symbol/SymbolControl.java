@@ -1,5 +1,9 @@
 package midend.symbol;
 
+import frontend.AllErrors;
+import frontend.Error;
+import frontend.ErrorComparator;
+
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -10,6 +14,8 @@ public class SymbolControl {
     private static final SymbolTable rootTable = new SymbolTable(1, null);
     private static SymbolTable currentTable = rootTable;
     private static BufferedWriter symbolWriter;
+    private static BufferedWriter errorWriter;
+    private static PriorityQueue<Error> errors = new PriorityQueue<>(new ErrorComparator());
     static class SymbolPrint{
         ArrayList<Symbol> symbols;
         int order;
@@ -57,15 +63,33 @@ public class SymbolControl {
         symbolWriter = writer;
     }
 
+    public static void setErrorWriter(BufferedWriter Writer) {
+        errorWriter = Writer;
+    }
+
     public static void print() throws IOException {
-        while (!symbolQueue.isEmpty()) {
-            SymbolPrint symbolPrint = symbolQueue.poll();
-            int order = symbolPrint.getOrder();
-            for (Symbol symbol : symbolPrint.getSymbols()) {
-                String str = order + " " + symbol.getName() + " " +  symbol.getType();
-                symbolWriter.write(str);
-                symbolWriter.newLine();
+        errors.addAll(AllErrors.getErrors());
+        if (!errors.isEmpty()) {
+            printErrors();
+        } else {
+            while (!symbolQueue.isEmpty()) {
+                SymbolPrint symbolPrint = symbolQueue.poll();
+                int order = symbolPrint.getOrder();
+                for (Symbol symbol : symbolPrint.getSymbols()) {
+                    String str = order + " " + symbol.getName() + " " +  symbol.getType();
+                    symbolWriter.write(str);
+                    symbolWriter.newLine();
+                }
             }
+        }
+
+    }
+
+    private static void printErrors() throws IOException {
+        while (!errors.isEmpty()) {
+            Error error = errors.poll();
+            errorWriter.write(error.toString());
+            errorWriter.newLine();
         }
     }
 }

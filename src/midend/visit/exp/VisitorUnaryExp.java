@@ -41,27 +41,31 @@ public class VisitorUnaryExp {
 
     private static SymbolType visitFunc(UnaryExp exp){
         String funcName = exp.getFuncName();
-        FuncSymbol funcSymbol = (FuncSymbol) SymbolControl.getCurTable().getSymbol(funcName);
+        FuncSymbol funcSymbol = SymbolControl.getCurTable().getFuncSymbol(funcName);
         if (funcSymbol == null) {
             AllErrors.addError("c", exp.getLine());
             return null;
         } else {
             FuncRParams funcRParams = exp.getFuncRParams();
             ArrayList<SymbolType> FParams = funcSymbol.getFParams();
-            ArrayList<Exp> RParams = funcRParams.getRParams();
-            if (RParams.size() != FParams.size()) {
+            if (funcRParams == null && (!FParams.isEmpty())) {
                 AllErrors.addError("d", exp.getLine());
-            } else {
-                for (int i = 0; i < RParams.size(); i++) {
-                    SymbolType RType = VisitorExp.visit(RParams.get(i));
-                    if (RType != null) {
-                        if (FParams.get(i) == SymbolType.IntArray) {
-                            if (!((RType == SymbolType.IntArray) || (RType == SymbolType.ConstIntArray))) {
-                                AllErrors.addError("e", exp.getLine());
-                            }
-                        } else {
-                            if (!((RType == SymbolType.Int) || (RType == SymbolType.ConstInt))) {
-                                AllErrors.addError("e", exp.getLine());
+            } else if (funcRParams != null) {
+                ArrayList<Exp> RParams = funcRParams.getRParams();
+                if (RParams.size() != FParams.size()) {
+                    AllErrors.addError("d", exp.getLine());
+                } else {
+                    for (int i = 0; i < RParams.size(); i++) {
+                        SymbolType RType = VisitorExp.visit(RParams.get(i));
+                        if (RType != null) {
+                            if (FParams.get(i) == SymbolType.IntArray) {
+                                if (!((RType == SymbolType.IntArray) || (RType == SymbolType.ConstIntArray))) {
+                                    AllErrors.addError("e", exp.getLine());
+                                }
+                            } else {
+                                if (!((RType == SymbolType.Int) || (RType == SymbolType.ConstInt))) {
+                                    AllErrors.addError("e", exp.getLine());
+                                }
                             }
                         }
                     }
