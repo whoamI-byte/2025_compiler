@@ -241,6 +241,7 @@ public class Stmt extends Node {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
+            this.exp = exp;
         }
         if (getCurToken().getType() == Token.Type.SEMICN) {
             BasicToken semicnToken = new BasicToken(tokenStream);

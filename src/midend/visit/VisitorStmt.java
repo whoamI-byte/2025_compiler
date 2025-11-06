@@ -128,9 +128,14 @@ public class VisitorStmt {
 
     private static void visitReturn(Stmt stmt) {
         Exp exp = stmt.getExp();
+        if (exp != null) {
+            VisitorExp.visit(exp);
+        }
         //TODO 将返回值压入寄存器中
         if (!needReturn) {
-            AllErrors.addError("f", stmt.getReturnLine());
+            if (exp != null) {
+                AllErrors.addError("f", stmt.getReturnLine());
+            }
         }
     }
 
