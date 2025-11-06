@@ -1,7 +1,9 @@
 package midend.visit;
 
 import frontend.AllErrors;
+import frontend.unit.block.Block;
 import frontend.unit.funcDef.FuncDef;
+import frontend.unit.stmt.Stmt;
 import midend.symbol.FuncSymbol;
 import midend.symbol.Symbol;
 import midend.symbol.SymbolControl;
@@ -31,6 +33,17 @@ public class VisitorFuncDef {
             }
         }
         VisitorBlock.visit(funcDef.getBlock(), needReturn);
+        if (needReturn) {
+            Block block =  funcDef.getBlock();
+            if (block.getContents().isEmpty()) {
+                AllErrors.addError("g", block.getEndLine());
+            } else {
+                Stmt stmt = (Stmt) block.getContents().get(block.getContents().size() - 1);
+                if (!(stmt.getType() == Stmt.Type.RETURN)) {
+                    AllErrors.addError("g", block.getEndLine());
+                }
+            }
+        }
         SymbolControl.dropSymbolTable();
     }
 }

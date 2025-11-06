@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 
 public class VisitorStmt {
     private static boolean needReturn;
+    private static int forCount = 0;
 
     public static void visit(Stmt stmt, boolean Return) {
         needReturn = Return;
@@ -55,6 +56,7 @@ public class VisitorStmt {
     }
 
     private static void visitFor(Stmt stmt) {
+        forCount++;
         ForStmt forStmt1 = stmt.getForStmt1();
         ForStmt forStmt2 = stmt.getForStmt2();
         Cond cond = stmt.getCond();
@@ -71,6 +73,7 @@ public class VisitorStmt {
 
         Stmt stmt1 = stmt.getStmt1();
         VisitorStmt.visit(stmt1, needReturn);
+        forCount--;
     }
 
     private static void visitAssign(Stmt stmt) {
@@ -105,16 +108,22 @@ public class VisitorStmt {
 
     private static void visitBlock(Stmt stmt) {
         SymbolControl.createSymbolTable();
-        VisitorBlock.visit(stmt.getBlock(), false);
+        VisitorBlock.visit(stmt.getBlock(), needReturn);
         SymbolControl.dropSymbolTable();
     }
 
     private static void visitBreak(Stmt stmt) {
         //TODO 生成跳转代码
+        if (forCount == 0) {
+            AllErrors.addError("m", stmt.getBcLine());
+        }
     }
 
     private static void visitContinue(Stmt stmt) {
         //TODO 生成跳转代码
+        if (forCount == 0) {
+            AllErrors.addError("m", stmt.getBcLine());
+        }
     }
 
     private static void visitReturn(Stmt stmt) {
