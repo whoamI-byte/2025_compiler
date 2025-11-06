@@ -59,7 +59,7 @@ public class VisitorUnaryExp {
                         SymbolType RType = VisitorExp.visit(RParams.get(i));
                         if (RType != null) {
                             if (FParams.get(i) == SymbolType.IntArray) {
-                                if (!((RType == SymbolType.IntArray) || (RType == SymbolType.ConstIntArray))) {
+                                if (!((RType == SymbolType.IntArray) || (RType == SymbolType.ConstIntArray) || (RType == SymbolType.StaticIntArray))) {
                                     AllErrors.addError("e", exp.getLine());
                                 }
                             } else {
@@ -72,6 +72,10 @@ public class VisitorUnaryExp {
                 }
             }
         }
-        return funcSymbol.getSymbolType();
+        if (funcSymbol.getSymbolType() == SymbolType.IntFunc) {
+            return SymbolType.Int;
+        } else {
+            return SymbolType.VoidFunc;
+        }
     }
 }
