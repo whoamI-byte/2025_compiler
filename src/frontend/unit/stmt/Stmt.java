@@ -24,7 +24,8 @@ public class Stmt extends Node {
         BREAK,
         CONTINUE,
         RETURN,
-        PRINTF
+        PRINTF,
+        SEMIC
     }
     private Type type;
     private Block block;
@@ -75,6 +76,7 @@ public class Stmt extends Node {
         } else {
             if (getCurToken().getType() == Token.Type.SEMICN) {
                 parseExp();
+                type = Type.SEMIC;
             } else {
                 //尝试解析一个Exp，然后判断后面是不是"="
                 setBackPosition();

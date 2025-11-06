@@ -13,6 +13,7 @@ public class Compiler {
         SymbolControl.setErrorWriter(errorWriter);
         Parser parser = new Parser(reader, null, errorWriter);
         parser.parse();
+        SymbolControl.addGetInt();
         Visitor visitor = new Visitor(parser.getRootUnit());
         visitor.analyze();
         SymbolControl.print();

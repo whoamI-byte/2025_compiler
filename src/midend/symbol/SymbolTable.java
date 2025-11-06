@@ -18,6 +18,10 @@ public class SymbolTable {
         this.order = ++count;
     }
 
+    public void addDefaultFunc(FuncSymbol funcSymbol) {
+        funcSymbolTable.put(funcSymbol.getName(), funcSymbol);
+    }
+
     public boolean addSymbol(Symbol symbol) {
         if (symbol instanceof FuncSymbol) {
             FuncSymbol funcSymbol = (FuncSymbol) symbol;

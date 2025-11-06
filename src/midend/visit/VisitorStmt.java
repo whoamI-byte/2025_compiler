@@ -17,8 +17,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class VisitorStmt {
+    private static boolean needReturn;
 
-    public static void visit(Stmt stmt) {
+    public static void visit(Stmt stmt, boolean Return) {
+        needReturn = Return;
         switch (stmt.getType()) {
             case ASSIGN:
                 visitAssign(stmt);
@@ -47,6 +49,8 @@ public class VisitorStmt {
             case PRINTF:
                 visitPrintf(stmt);
                 break;
+            case SEMIC:
+                break;
         }
     }
 
@@ -66,7 +70,7 @@ public class VisitorStmt {
         }
 
         Stmt stmt1 = stmt.getStmt1();
-        VisitorStmt.visit(stmt1);
+        VisitorStmt.visit(stmt1, needReturn);
     }
 
     private static void visitAssign(Stmt stmt) {
@@ -86,11 +90,11 @@ public class VisitorStmt {
         visitCond(cond);
 
         Stmt stmt1 = stmt.getStmt1();
-        VisitorStmt.visit(stmt1);
+        VisitorStmt.visit(stmt1, needReturn);
 
         Stmt stmt2 = stmt.getStmt2();
         if (stmt2 != null) {
-            VisitorStmt.visit(stmt2);
+            VisitorStmt.visit(stmt2, needReturn);
         }
     }
 
@@ -116,6 +120,9 @@ public class VisitorStmt {
     private static void visitReturn(Stmt stmt) {
         Exp exp = stmt.getExp();
         //TODO 将返回值压入寄存器中
+        if (!needReturn) {
+            AllErrors.addError("f", stmt.getReturnLine());
+        }
     }
 
     private static void visitPrintf(Stmt stmt) {

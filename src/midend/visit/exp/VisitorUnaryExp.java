@@ -63,7 +63,7 @@ public class VisitorUnaryExp {
                                     AllErrors.addError("e", exp.getLine());
                                 }
                             } else {
-                                if (!((RType == SymbolType.Int) || (RType == SymbolType.ConstInt))) {
+                                if (!((RType == SymbolType.Int) || (RType == SymbolType.ConstInt) || (RType == SymbolType.StaticInt))) {
                                     AllErrors.addError("e", exp.getLine());
                                 }
                             }

@@ -33,6 +33,12 @@ public class SymbolControl {
             return symbols;
         }
     }
+
+    public static void addGetInt() {
+        FuncSymbol funcSymbol = new FuncSymbol("getint", SymbolType.IntFunc);
+        rootTable.addDefaultFunc(funcSymbol);
+    }
+
     private final static PriorityQueue<SymbolPrint> symbolQueue = new PriorityQueue<>(
             new Comparator<>() {
                 @Override

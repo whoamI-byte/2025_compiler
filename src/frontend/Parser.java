@@ -21,7 +21,7 @@ public class Parser {
         this.reader = reader;
         this.errorWriter = errorWriter;
         this.writer = writer;
-        lexer = new Lexer(this.reader, errors);
+        lexer = new Lexer(this.reader);
     }
 
     public void parse() throws IOException {
