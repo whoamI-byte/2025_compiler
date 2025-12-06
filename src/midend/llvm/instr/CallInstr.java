@@ -19,6 +19,11 @@ public class CallInstr extends IrInstruction {
         }
     }
 
+    @Override
+    public boolean haveName() {
+        return !name.equals("call");
+    }
+
     public ArrayList<IrValue> getArgs() {
         ArrayList<IrValue> args = new ArrayList<>();
         args.addAll(values.subList(1, values.size()));

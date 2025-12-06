@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 public class IrValue {
         protected final IrType type;
-        protected final String name;
+        protected String name;
         protected ArrayList<Use> useList = new ArrayList<>();
 
         public IrValue(IrType type, String name) {

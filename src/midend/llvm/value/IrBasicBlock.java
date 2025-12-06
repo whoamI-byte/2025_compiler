@@ -1,5 +1,7 @@
 package midend.llvm.value;
 
+import midend.llvm.IrBuilder;
+import midend.llvm.instr.BrInstr;
 import midend.llvm.type.IrBasicBlockType;
 
 import java.util.ArrayList;
@@ -8,6 +10,7 @@ public class IrBasicBlock extends IrValue{
     private final IrFunction function;
     private final ArrayList<IrInstruction> instructions;
     private ArrayList<IrBasicBlock> preds = new ArrayList<>();
+    public boolean isEmpty = false;
 
     public IrBasicBlock(String name, IrFunction function) {
         super(IrBasicBlockType.BasicBlock, name);
@@ -27,15 +30,55 @@ public class IrBasicBlock extends IrValue{
         preds.add(pred);
     }
 
+    public IrInstruction lastInstructionI() {
+        if (instructions.size() > 0) {
+            return instructions.get(instructions.size() - 1);
+        }
+        return null;
+    }
+
     public String getLabel() {
         return name;
+    }
+
+    public void check() {
+        int first_br = -1;
+        for (int i = 0; i < this.instructions.size(); i++) {
+            IrInstruction instruction = this.instructions.get(i);
+            if (instruction instanceof BrInstr) {
+                first_br = i;
+                break;
+            }
+        }
+        if (this.instructions.size() == 0) {
+            isEmpty = true;
+        }
+        if (first_br < this.instructions.size() - 1 && (first_br != -1)) {
+            instructions.subList(first_br + 1, instructions.size()).clear();
+        }
+
     }
 
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append(name).append(":\n");
+        sb.append(name).append(":");
+        if (!preds.isEmpty()) {
+            sb.append("                                                ; preds = ");
+        }
+        for (int i = 0; i < preds.size(); i++) {
+            IrBasicBlock pred = preds.get(i);
+            sb.append("%" + pred.getName());
+            if (i != preds.size() - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append("\n");
+
         for (IrInstruction instruction : instructions) {
+            if (instruction.haveName()) {
+                instruction.setName(IrBuilder.getLocalValueName());
+            }
             sb.append(instruction.toString() + "\n");
         }
         return sb.toString();

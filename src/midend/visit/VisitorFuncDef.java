@@ -6,6 +6,7 @@ import frontend.unit.funcDef.FuncDef;
 import frontend.unit.stmt.Stmt;
 import midend.llvm.IrBuilder;
 import midend.llvm.instr.AllocInstr;
+import midend.llvm.instr.ReturnInstr;
 import midend.llvm.instr.StoreInstr;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.type.IrPointerType;
@@ -42,11 +43,23 @@ public class VisitorFuncDef {
         // 约束在访问块、函数之前，要先新建表再进入
 
         SymbolControl.createSymbolTable();
+        ArrayList<IrParameter> irParameters = new ArrayList<>();
         for (Symbol symbol : symbols){
             boolean isArray = symbol.isArray();
             IrParameter parameter = new IrParameter(isArray? new IrPointerType(new IrBaseType(32)) : new IrBaseType(32),
                     IrBuilder.getLocalValueName());
+            irParameters.add(parameter);
             thisFunction.addParameter(parameter);
+
+            if (!SymbolControl.getCurTable().addSymbol(symbol)) {
+                AllErrors.addError("b", symbol.getLine());
+            }
+        }
+
+        for (int i = 0; i <= symbols.size() - 1; i++){
+            Symbol symbol = symbols.get(i);
+            boolean isArray = symbol.isArray();
+            IrParameter parameter = irParameters.get(i);
             IrValue adress;
             if (isArray) {
                 adress = new AllocInstr(new IrPointerType(new IrBaseType(32)));
@@ -55,13 +68,14 @@ public class VisitorFuncDef {
             }
             new StoreInstr(parameter, adress);
             symbol.setIrValueAdress(adress);
-
-            if (!SymbolControl.getCurTable().addSymbol(symbol)) {
-                AllErrors.addError("b", symbol.getLine());
-            }
         }
 
         VisitorBlock.visit(funcDef.getBlock(), needReturn);
+        //在退出函数之前检查当前块的最后一条语句是否是Return
+        if (!(IrBuilder.currentBasicBlock.lastInstructionI() instanceof ReturnInstr)) {
+            new ReturnInstr(null);
+        }
+
         if (needReturn) {
             Block block =  funcDef.getBlock();
             if (block.getContents().isEmpty()) {

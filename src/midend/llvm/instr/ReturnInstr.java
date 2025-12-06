@@ -12,6 +12,11 @@ public class ReturnInstr extends IrInstruction {
         }
     }
 
+    @Override
+    public boolean haveName() {
+        return false;
+    }
+
     public IrValue getReturnValue() {
         if (values.isEmpty()) {
             return null;

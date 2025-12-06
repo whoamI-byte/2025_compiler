@@ -22,6 +22,11 @@ public class BrInstr extends IrInstruction {
         must = true;
     }
 
+    @Override
+    public boolean haveName() {
+        return false;
+    }
+
     public IrBasicBlock getTrueBlock() {
         return (IrBasicBlock) values.get(0);
     }

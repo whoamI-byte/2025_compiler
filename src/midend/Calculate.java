@@ -97,13 +97,23 @@ public class Calculate {
             IrValue value = calculateUnaryExp(unaryExp.getUnaryExp());
 
             switch (unaryExp.getUnaryOp().getBasicToken().getType()) {
-                case Token.Type.PLUS: {
+                case PLUS: {
                     return value;
                 }
-                case Token.Type.MINU: {
+                case MINU: {
+                    if (value instanceof IrConstInt) {
+                        int result = -((IrConstInt) value).getValue();
+                        return new IrConstInt(result);
+                    }
                     return new AluInstr(AluInstr.Op.sub, zero, value);
                 }
-                case Token.Type.NOT: {
+                case NOT: {
+                    if (value instanceof IrConstInt) {
+                        if (((IrConstInt) value).getValue() == 0) {
+                            return new IrConstInt(1);
+                        }
+                        return zero;
+                    }
                     CmpInstr cmpInstr = new CmpInstr(CmpInstr.Op.eq, zero, value);
                     ZExtendInstr extendInstr = new ZExtendInstr(cmpInstr, new IrBaseType(32));
                     return extendInstr;
@@ -224,11 +234,11 @@ public class Calculate {
         for (int i = 0; i < ops.size(); i++) {
             IrValue Rvalue = calculateRel(relExps.get(i + 1));
             switch (ops.get(i).getType()) {
-                case Token.Type.EQL: {
+                case EQL: {
                     Lvalue = (new CmpInstr(CmpInstr.Op.eq, convertToINT32(Lvalue), convertToINT32(Rvalue)));
                     break;
                 }
-                case Token.Type.NEQ: {
+                case NEQ: {
                     Lvalue = (new CmpInstr(CmpInstr.Op.ne, convertToINT32(Lvalue), convertToINT32(Rvalue)));
                     break;
                 }
@@ -246,22 +256,22 @@ public class Calculate {
         for (int i = 0; i < ops.size(); i++) {
             IrValue Rvalue = calculateAdd(addExps.get(i + 1));
             switch (ops.get(i)) {
-                case Token.Type.LSS: {
+                case LSS: {
                     // <
                     Lvalue = (new CmpInstr(CmpInstr.Op.slt, convertToINT32(Lvalue), Rvalue));
                     break;
                 }
-                case Token.Type.LEQ:{
+                case LEQ:{
                     // <=
                     Lvalue = (new CmpInstr(CmpInstr.Op.sle, convertToINT32(Lvalue), Rvalue));
                     break;
                 }
-                case Token.Type.GRE:{
+                case GRE:{
                     // >
                     Lvalue = (new CmpInstr(CmpInstr.Op.sgt, convertToINT32(Lvalue), Rvalue));
                     break;
                 }
-                case Token.Type.GEQ:{
+                case GEQ:{
                     // >=
                     Lvalue = (new CmpInstr(CmpInstr.Op.sge, convertToINT32(Lvalue), Rvalue));
                     break;

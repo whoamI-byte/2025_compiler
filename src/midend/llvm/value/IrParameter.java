@@ -12,4 +12,8 @@ public class IrParameter extends IrValue{
     public String toString() {
         return type.toString() + " " + name;
     }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

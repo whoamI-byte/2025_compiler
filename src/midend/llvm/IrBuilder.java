@@ -14,8 +14,8 @@ public class IrBuilder {
     private static int blockCounter = -1;
     private static int stringCounter = -1;
     private static IrModule module = null;
-    private static IrFunction currentFunction = null;
-    private static IrBasicBlock currentBasicBlock = null;
+    public static IrFunction currentFunction = null;
+    public static IrBasicBlock currentBasicBlock = null;
     private static Stack<IrLoop> loopStack = new Stack<>();
 
     private static final String global_prefix = "@_";
@@ -28,6 +28,11 @@ public class IrBuilder {
 
     public static void setIrModule(IrModule IrModule) {
         module = IrModule;
+    }
+
+    //输出时用
+    public static void clearLocalCounter() {
+        localVarCounter = -1;
     }
 
     public static String getGlobalValueName(String name) {

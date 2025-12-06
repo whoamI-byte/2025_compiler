@@ -220,10 +220,10 @@ public class VisitorDecl {
                 }
                 else {
                     //有初值的情况
-                    ArrayList<IrConstInt> values = new ArrayList<>();
+                    ArrayList<IrValue> values = new ArrayList<>();
 
                     for (Exp exp : def.getVarVals()) {
-                        values.add((IrConstInt) Calculate.calculateAdd(exp.getAddExp()));
+                        values.add(Calculate.calculateAdd(exp.getAddExp()));
                     }
 
                     IrArrayType irArrayType =  new IrArrayType(new IrBaseType(32), size);

@@ -10,16 +10,15 @@ public class Compiler {
     public static void main(String[] args) throws IOException{
 
         PushbackReader reader = new PushbackReader(new FileReader("testfile.txt"));
-        BufferedWriter errorWriter = new BufferedWriter(new FileWriter("error.txt", true));
+        //BufferedWriter errorWriter = new BufferedWriter(new FileWriter("error.txt", true));
         BufferedWriter llvmWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
         SymbolControl.setWriter(null);
-        SymbolControl.setErrorWriter(errorWriter);
-        Parser parser = new Parser(reader, null, errorWriter);
+        SymbolControl.setErrorWriter(null);
+        Parser parser = new Parser(reader, null, null);
         parser.parse();
         MidEnd midEnd = new MidEnd(parser.getRootUnit(), llvmWriter);
         midEnd.generate();
         reader.close();
         llvmWriter.close();
-        errorWriter.close();
     }
 }

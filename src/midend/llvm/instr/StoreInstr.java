@@ -14,6 +14,11 @@ public class StoreInstr extends IrInstruction {
         addUseValue(addressValue);
     }
 
+    @Override
+    public boolean haveName() {
+        return false;
+    }
+
     public IrValue getStoreValue() {
         return values.get(0);
     }

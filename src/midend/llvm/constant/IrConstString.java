@@ -16,7 +16,13 @@ public class IrConstString extends IrConst {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append(name + " = private unnamed_addr constant " + type.toString() + " c\"");
-        sb.append(string);
+        for (char c : string.toCharArray()) {
+            if (c == '\n') {
+                sb.append("\\0A");
+            } else {
+                sb.append(c);
+            }
+        }
         sb.append("\\00\"");
         return sb.toString();
     }

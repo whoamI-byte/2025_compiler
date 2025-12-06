@@ -10,6 +10,7 @@ import midend.llvm.IrBuilder;
 import midend.llvm.constant.IrConstInt;
 import midend.llvm.constant.IrConstString;
 import midend.llvm.instr.*;
+import midend.llvm.type.IrPointerType;
 import midend.llvm.value.IrBasicBlock;
 import midend.llvm.value.IrFunction;
 import midend.llvm.value.IrLoop;
@@ -82,6 +83,7 @@ public class VisitorStmt {
             visitForStmt(forStmt1);
         }
         new BrInstr(condBlock);
+        condBlock.addPred(IrBuilder.currentBasicBlock);
 
         IrBuilder.setCurrentBasicBlock(condBlock);
         if (cond != null) {
@@ -94,12 +96,14 @@ public class VisitorStmt {
         VisitorStmt.visit(stmt1, needReturn);
         forCount--;
         new BrInstr(updateBlock);
+        updateBlock.addPred(IrBuilder.currentBasicBlock);
 
         IrBuilder.setCurrentBasicBlock(updateBlock);
         if (forStmt2 != null) {
             visitForStmt(forStmt2);
         }
         new BrInstr(condBlock);
+        condBlock.addPred(IrBuilder.currentBasicBlock);
 
         //解析完成后将循环出栈
         IrBuilder.popLoop();
@@ -139,6 +143,7 @@ public class VisitorStmt {
 
             IrBasicBlock nextBlock = IrBuilder.newBasicBlock();
             new BrInstr(nextBlock);
+            nextBlock.addPred(IrBuilder.currentBasicBlock);
             //接着解析else
             IrBuilder.setCurrentBasicBlock(elseBlock);
             Stmt stmt2 = stmt.getStmt2();
@@ -146,6 +151,7 @@ public class VisitorStmt {
                 VisitorStmt.visit(stmt2, needReturn);
             }
             new BrInstr(nextBlock);
+            nextBlock.addPred(IrBuilder.currentBasicBlock);
 
             IrBuilder.setCurrentBasicBlock(nextBlock);
         } else {
@@ -157,6 +163,7 @@ public class VisitorStmt {
             Stmt stmt1 = stmt.getStmt1();
             VisitorStmt.visit(stmt1, needReturn);
             new BrInstr(nextBlock);
+            nextBlock.addPred(IrBuilder.currentBasicBlock);
 
             IrBuilder.setCurrentBasicBlock(nextBlock);
         }
@@ -178,6 +185,7 @@ public class VisitorStmt {
     private static void visitBreak(Stmt stmt) {
         //TODO 生成跳转代码
         new BrInstr(IrBuilder.peekLoop().getFalseBlock());
+        IrBuilder.peekLoop().getFalseBlock().addPred(IrBuilder.currentBasicBlock);
         if (forCount == 0) {
             AllErrors.addError("m", stmt.getBcLine());
         }
@@ -186,6 +194,7 @@ public class VisitorStmt {
     private static void visitContinue(Stmt stmt) {
         //TODO 生成跳转代码
         new BrInstr(IrBuilder.peekLoop().getUpdateBlock());
+        IrBuilder.peekLoop().getUpdateBlock().addPred(IrBuilder.currentBasicBlock);
         if (forCount == 0) {
             AllErrors.addError("m", stmt.getBcLine());
         }
@@ -255,7 +264,7 @@ public class VisitorStmt {
             }
             // 转义只会是换行
             else if (string.charAt(i) == '\\') {
-                sb.append("\\n");
+                sb.append("\n");
                 i++;
             }
             else {
@@ -325,8 +334,14 @@ public class VisitorStmt {
         if (lVal.isWithIndex()) {
             //需要计算数组元素的地址
             IrValue basePtr = symbol.getIrValueAdress();
-            IrValue address = new GetPtrInstr(basePtr, Calculate.calculateAdd(lVal.getExp().getAddExp()));
-            return address;
+            if (((IrPointerType)basePtr.getType()).getTarget().isArray()) {
+                IrValue address = new GetPtrInstr(basePtr, Calculate.calculateAdd(lVal.getExp().getAddExp()));
+                return address;
+            } else {
+                IrValue address = new LoadInstr(basePtr);
+                address = new GetPtrInstr(address, Calculate.calculateAdd(lVal.getExp().getAddExp()));
+                return address;
+            }
         } else {
             return symbol.getIrValueAdress();
         }
