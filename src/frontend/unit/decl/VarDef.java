@@ -12,6 +12,7 @@ import frontend.unit.value.InitVal;
 
 public class VarDef extends Node {
     private Def def;
+    private ConstExp constExp;
     public VarDef(TokenStream tokenStream) {
         super(true, Syntype.VarDef);
         setTokenStream(tokenStream);
@@ -34,6 +35,7 @@ public class VarDef extends Node {
             ConstExp constExp = new ConstExp(tokenStream);
             constExp.parse();
             addChild(constExp);
+            this.constExp = constExp;
 
             if (getCurToken().getType().equals(Token.Type.RBRACK)) {
                 BasicToken rbrack = new BasicToken(tokenStream);
@@ -55,9 +57,9 @@ public class VarDef extends Node {
             addChild(initVal);
         }
         if (isArray) {
-            def = new Def(ident.getName(), 2);
+            def = new Def(ident.getName(), constExp);
         } else {
-            def = new Def(ident.getName(), 1);
+            def = new Def(ident.getName(), null);
         }
         def.setLine(ident.getLine());
     }

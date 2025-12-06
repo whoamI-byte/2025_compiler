@@ -11,6 +11,7 @@ public class LVal extends Node {
     private String name;
     private int line;
     private boolean withIndex = false;
+    private Exp exp;
     public LVal(TokenStream tokenStream) {
         super(true, Syntype.LVal);
         setTokenStream(tokenStream);
@@ -34,6 +35,7 @@ public class LVal extends Node {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
+            this.exp = exp;
 
             if (getCurToken().getType() == Token.Type.RBRACK) {
                 BasicToken rbrack = new BasicToken(tokenStream);
@@ -56,5 +58,9 @@ public class LVal extends Node {
 
     public boolean isWithIndex() {
         return withIndex;
+    }
+
+    public Exp getExp() {
+        return exp;
     }
 }

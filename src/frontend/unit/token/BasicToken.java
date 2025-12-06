@@ -31,9 +31,13 @@ public class BasicToken extends Node {
 
     public String getName() {
         return token.getValue();
-    }
+    } //对数字来说，名字就是值的字符串
 
     public int getLine() {
         return token.getLine();
+    }
+
+    public Token.Type getType() {
+        return token.getType();
     }
 }

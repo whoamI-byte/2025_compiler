@@ -1,5 +1,8 @@
 import java.io.*;
+import java.nio.Buffer;
+
 import frontend.*;
+import midend.MidEnd;
 import midend.symbol.SymbolControl;
 import midend.visit.Visitor;
 
@@ -7,18 +10,16 @@ public class Compiler {
     public static void main(String[] args) throws IOException{
 
         PushbackReader reader = new PushbackReader(new FileReader("testfile.txt"));
-        BufferedWriter writer = new BufferedWriter(new FileWriter("symbol.txt", true));
         BufferedWriter errorWriter = new BufferedWriter(new FileWriter("error.txt", true));
-        SymbolControl.setWriter(writer);
+        BufferedWriter llvmWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
+        SymbolControl.setWriter(null);
         SymbolControl.setErrorWriter(errorWriter);
         Parser parser = new Parser(reader, null, errorWriter);
         parser.parse();
-        SymbolControl.addGetInt();
-        Visitor visitor = new Visitor(parser.getRootUnit());
-        visitor.analyze();
-        SymbolControl.print();
+        MidEnd midEnd = new MidEnd(parser.getRootUnit(), llvmWriter);
+        midEnd.generate();
         reader.close();
-        writer.close();
+        llvmWriter.close();
         errorWriter.close();
     }
 }

@@ -3,6 +3,9 @@ package midend.symbol;
 import frontend.AllErrors;
 import frontend.Error;
 import frontend.ErrorComparator;
+import midend.llvm.type.IrBaseType;
+import midend.llvm.value.IrFunction;
+import midend.llvm.value.IrParameter;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -34,10 +37,42 @@ public class SymbolControl {
         }
     }
 
+    public static boolean isRoot() {
+        return currentTable == rootTable;
+    }
+
+    public static void init() {
+        addGetInt();
+        addPutInt();
+        addPutStr();
+    }
+
     public static void addGetInt() {
         FuncSymbol funcSymbol = new FuncSymbol("getint", SymbolType.IntFunc);
+        //TODO需要构造IrFunction
+        IrFunction irFunction = new IrFunction(new IrBaseType(32), "@getint");
+        funcSymbol.setIrValueAdress(irFunction);
+
         rootTable.addDefaultFunc(funcSymbol);
     }
+
+    public static void addPutInt() {
+        FuncSymbol funcSymbol = new FuncSymbol("putint", SymbolType.VoidFunc);
+        IrFunction irFunction = new IrFunction(new IrBaseType(0), "@putint");
+        funcSymbol.setIrValueAdress(irFunction);
+
+        rootTable.addDefaultFunc(funcSymbol);
+    }
+
+    public static void addPutStr() {
+        FuncSymbol funcSymbol = new FuncSymbol("putstr", SymbolType.VoidFunc);
+        IrFunction irFunction = new IrFunction(new IrBaseType(0), "@putstr");
+        funcSymbol.setIrValueAdress(irFunction);
+
+        rootTable.addDefaultFunc(funcSymbol);
+    }
+
+
 
     private final static PriorityQueue<SymbolPrint> symbolQueue = new PriorityQueue<>(
             new Comparator<>() {

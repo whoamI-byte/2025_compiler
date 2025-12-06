@@ -27,6 +27,7 @@ public class Stmt extends Node {
         PRINTF,
         SEMIC
     }
+    private boolean haveElse = false;
     private Type type;
     private Block block;
     private LVal lval;
@@ -132,6 +133,7 @@ public class Stmt extends Node {
         this.stmt1 = stmt;
 
         if (getCurToken().getType() == Token.Type.ELSETK) {
+            haveElse = true;
             BasicToken elSetToken = new BasicToken(tokenStream);
             elSetToken.parse();
             addChild(elSetToken);
@@ -141,6 +143,10 @@ public class Stmt extends Node {
             addChild(stmt2);
             this.stmt2 = stmt2;
         }
+    }
+
+    public boolean haveElse() {
+        return haveElse;
     }
 
     private void parseFor() {

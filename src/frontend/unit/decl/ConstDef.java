@@ -11,6 +11,7 @@ import frontend.unit.value.ConstInitVal;
 
 public class ConstDef extends Node {
     private Def def;
+    private ConstExp size = null;
     public ConstDef(TokenStream tokenStream) {
         super(true, Syntype.ConstDef);
         setTokenStream(tokenStream);
@@ -36,6 +37,7 @@ public class ConstDef extends Node {
             ConstExp constExp = new ConstExp(tokenStream);
             constExp.parse();
             this.children.add(constExp);
+            this.size = constExp;
 
             if (getCurToken().getType().equals(Token.Type.RBRACK)) {
                 BasicToken rbrack = new BasicToken(tokenStream);
@@ -55,11 +57,7 @@ public class ConstDef extends Node {
         constInitVal.parse();
         this.children.add(constInitVal);
 
-        if (!isArray) {
-            def = new Def(ident.getName(), 1);
-        } else {
-            def = new Def(ident.getName(), 2); //先暂定是2，暂时不计算constExp的值，只标识是数组
-        }
+        def = new Def(ident.getName(), size);
         def.setLine(ident.getLine());
         for (ConstExp constExp : constInitVal.getValues()) {
             def.addValue(constExp);

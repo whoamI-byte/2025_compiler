@@ -7,11 +7,11 @@ import java.util.ArrayList;
 public class Def {
     private int line;
     private String name;
-    private int nums;
+    private ConstExp size;
     private ArrayList<ConstExp> values = new ArrayList<>();
-    public Def(String name, int nums) {
+    public Def(String name, ConstExp size) {
         this.name = name;
-        this.nums = nums;
+        this.size = size;
     }
 
     public void setLine(int line) {
@@ -22,12 +22,16 @@ public class Def {
         return name;
     }
 
-    public int getNums() {
-        return nums;
+    public ConstExp getSize() {
+        return size;
     }
 
     public void addValue(ConstExp constExp) {
         values.add(constExp);
+    }
+
+    public ArrayList<ConstExp>  getValues() {
+        return values;
     }
 
     public int getLine() {

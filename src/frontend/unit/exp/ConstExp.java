@@ -16,4 +16,8 @@ public class ConstExp extends Node {
         exp.parse();
         addChild(exp);
     }
+
+    public AddExp getAddExp() {
+        return (AddExp) children.get(0);
+    }
 }

@@ -4,6 +4,14 @@ import frontend.AllErrors;
 import frontend.unit.block.Block;
 import frontend.unit.funcDef.FuncDef;
 import frontend.unit.stmt.Stmt;
+import midend.llvm.IrBuilder;
+import midend.llvm.instr.AllocInstr;
+import midend.llvm.instr.StoreInstr;
+import midend.llvm.type.IrBaseType;
+import midend.llvm.type.IrPointerType;
+import midend.llvm.value.IrFunction;
+import midend.llvm.value.IrParameter;
+import midend.llvm.value.IrValue;
 import midend.symbol.FuncSymbol;
 import midend.symbol.Symbol;
 import midend.symbol.SymbolControl;
@@ -16,6 +24,13 @@ public class VisitorFuncDef {
     public static void visit(FuncDef funcDef){
         ArrayList<Symbol> symbols = funcDef.getSymbols();
         FuncSymbol funcSymbol = funcDef.getFuncSymbol();
+
+        //创建函数并关联到符号
+        IrFunction thisFunction = IrBuilder.newFunction(funcSymbol.getName(),
+                funcSymbol.getSymbolType() == SymbolType.VoidFunc ?
+                new IrBaseType(0) : new IrBaseType(32));
+        funcSymbol.setIrValueAdress(thisFunction);
+
         boolean needReturn = (funcSymbol.getSymbolType() == SymbolType.IntFunc);
         for (Symbol symbol : symbols){
             funcSymbol.addFormalParam(symbol.getSymbolType());
@@ -24,14 +39,28 @@ public class VisitorFuncDef {
             AllErrors.addError("b", funcSymbol.getLine());
         }
 
-        //TODO 约束在访问块、函数之前，要先新建表再进入
+        // 约束在访问块、函数之前，要先新建表再进入
 
         SymbolControl.createSymbolTable();
         for (Symbol symbol : symbols){
+            boolean isArray = symbol.isArray();
+            IrParameter parameter = new IrParameter(isArray? new IrPointerType(new IrBaseType(32)) : new IrBaseType(32),
+                    IrBuilder.getLocalValueName());
+            thisFunction.addParameter(parameter);
+            IrValue adress;
+            if (isArray) {
+                adress = new AllocInstr(new IrPointerType(new IrBaseType(32)));
+            } else {
+                adress = new AllocInstr(new IrBaseType(32));
+            }
+            new StoreInstr(parameter, adress);
+            symbol.setIrValueAdress(adress);
+
             if (!SymbolControl.getCurTable().addSymbol(symbol)) {
                 AllErrors.addError("b", symbol.getLine());
             }
         }
+
         VisitorBlock.visit(funcDef.getBlock(), needReturn);
         if (needReturn) {
             Block block =  funcDef.getBlock();

@@ -16,4 +16,8 @@ public class UnaryOp extends Node {
         token.parse();
         addChild(token);
     }
+
+    public BasicToken getBasicToken() {
+        return (BasicToken) children.get(0);
+    }
 }

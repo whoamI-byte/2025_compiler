@@ -17,4 +17,8 @@ public class Number extends Node {
         intConst.parse();
         addChild(intConst);
     }
+
+    public BasicToken getIntConst() {
+        return (BasicToken) children.get(0);
+    }
 }

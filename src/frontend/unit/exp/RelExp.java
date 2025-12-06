@@ -40,8 +40,12 @@ public class RelExp extends Node {
         }
     }
 
-    public ArrayList<BasicToken> getOps() {
-        return ops;
+    public ArrayList<Token.Type> getOps() {
+        ArrayList<Token.Type> result = new ArrayList<>();
+        for (BasicToken op : ops) {
+            result.add(op.getType());
+        }
+        return result;
     }
 
     public ArrayList<AddExp> getAddExps() {
