@@ -26,4 +26,8 @@ public abstract class IrType {
         return false;
     }
 
+    public boolean isArray() {
+        return this instanceof IrArrayType;
+    }
+
 }

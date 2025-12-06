@@ -9,6 +9,7 @@ import midend.llvm.constant.IrConstArray;
 import midend.llvm.constant.IrConstInt;
 import midend.llvm.instr.*;
 import midend.llvm.type.IrBaseType;
+import midend.llvm.type.IrPointerType;
 import midend.llvm.value.IrBasicBlock;
 import midend.llvm.value.IrFunction;
 import midend.llvm.value.IrValue;
@@ -161,9 +162,18 @@ public class Calculate {
                         //数组中的值，需要生成指令取值
                         IrValue pointer = symbol.getIrValueAdress();
                         IrValue offset = calculateAdd(lVal.getExp().getAddExp());
-                        IrValue valueAddress = new GetPtrInstr(pointer, offset);
+                        IrValue valueAddress;
+                        if (((IrPointerType)pointer.getType()).getTarget().isArray()) {
+                            valueAddress = new GetPtrInstr(pointer, offset);
+                        } else {
+                            valueAddress = new LoadInstr(pointer);
+                            valueAddress = new GetPtrInstr(valueAddress, offset);
+                        }
                         return new LoadInstr(valueAddress);
                     } else {
+                        if (symbol.isArray()) {
+                            return new GetPtrInstr(symbol.getIrValueAdress(), new IrConstInt(0));
+                        }
                         return new LoadInstr(symbol.getIrValueAdress());
                     }
                 }
@@ -180,26 +190,21 @@ public class Calculate {
     private static void calculateLOr(LOrExp lOrExp, IrBasicBlock ifBlock, IrBasicBlock elseBlock) {
         ArrayList<LAndExp> lAndExps = lOrExp.getAndExps();
         for (int i = 0; i < lAndExps.size(); i++) {
-            IrValue and = calculateLAnd(lAndExps.get(i), ifBlock, elseBlock);
-
             //短路求值
             if (i != lAndExps.size() - 1) {
                 IrBasicBlock nextBlock = IrBuilder.newBasicBlock();
-                BrInstr brInstr = new BrInstr(ifBlock, nextBlock, and);
+                calculateLAnd(lAndExps.get(i), ifBlock, nextBlock);
                 IrBuilder.setCurrentBasicBlock(nextBlock);
-            } else {
-                BrInstr brInstr = new BrInstr(ifBlock, elseBlock, and);
+                continue;
             }
+            calculateLAnd(lAndExps.get(i), ifBlock, elseBlock);
         }
     }
 
-    private static IrValue calculateLAnd(LAndExp lAndExp, IrBasicBlock ifBlock, IrBasicBlock elseBlock) {
+    private static void calculateLAnd(LAndExp lAndExp, IrBasicBlock ifBlock, IrBasicBlock elseBlock) {
         ArrayList<EqExp>  eqExps = lAndExp.getEqExps();
-        IrValue result = null;
         for (int i = 0; i < eqExps.size(); i++) {
             IrValue eq = calculateEq(eqExps.get(i));
-            result = eq;
-
             //短路求值
             if (i != eqExps.size() - 1) {
                 IrBasicBlock nextBlock = IrBuilder.newBasicBlock();
@@ -209,7 +214,6 @@ public class Calculate {
                 BrInstr brInstr = new BrInstr(ifBlock, elseBlock, eq);
             }
         }
-        return result;
     }
 
     private static IrValue calculateEq(EqExp eqExp) {
@@ -222,13 +226,16 @@ public class Calculate {
             switch (ops.get(i).getType()) {
                 case Token.Type.EQL: {
                     Lvalue = (new CmpInstr(CmpInstr.Op.eq, convertToINT32(Lvalue), convertToINT32(Rvalue)));
+                    break;
                 }
                 case Token.Type.NEQ: {
                     Lvalue = (new CmpInstr(CmpInstr.Op.ne, convertToINT32(Lvalue), convertToINT32(Rvalue)));
+                    break;
                 }
             }
         }
-        return Lvalue;//INT1
+        return new CmpInstr(CmpInstr.Op.ne, convertToINT32(Lvalue), new IrConstInt(0));
+        //INT1
     }
 
     private static IrValue calculateRel(RelExp relExp) {
@@ -242,23 +249,27 @@ public class Calculate {
                 case Token.Type.LSS: {
                     // <
                     Lvalue = (new CmpInstr(CmpInstr.Op.slt, convertToINT32(Lvalue), Rvalue));
+                    break;
                 }
                 case Token.Type.LEQ:{
                     // <=
                     Lvalue = (new CmpInstr(CmpInstr.Op.sle, convertToINT32(Lvalue), Rvalue));
+                    break;
                 }
                 case Token.Type.GRE:{
                     // >
                     Lvalue = (new CmpInstr(CmpInstr.Op.sgt, convertToINT32(Lvalue), Rvalue));
+                    break;
                 }
                 case Token.Type.GEQ:{
                     // >=
                     Lvalue = (new CmpInstr(CmpInstr.Op.sge, convertToINT32(Lvalue), Rvalue));
+                    break;
                 }
             }
         }
 
-        return Lvalue;//返回的是INT1
+        return Lvalue;//返回的是INT32或INT1
     }
 
     private static IrValue convertToINT32(IrValue value) {

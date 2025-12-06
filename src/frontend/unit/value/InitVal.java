@@ -7,7 +7,10 @@ import frontend.unit.Syntype;
 import frontend.unit.exp.Exp;
 import frontend.unit.token.BasicToken;
 
+import java.util.ArrayList;
+
 public class InitVal extends Node {
+    private ArrayList<Exp> exps = new ArrayList<>();
     public InitVal(TokenStream tokenStream) {
         super(true, Syntype.InitVal);
         setTokenStream(tokenStream);
@@ -30,6 +33,8 @@ public class InitVal extends Node {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
+            exps.add(exp);
+
 
             while (getCurToken().getType() == Token.Type.COMMA) {
                 BasicToken comma = new BasicToken(tokenStream);
@@ -39,6 +44,7 @@ public class InitVal extends Node {
                 Exp exp2 = new Exp(tokenStream);
                 exp2.parse();
                 addChild(exp2);
+                exps.add(exp2);
             }
 
             BasicToken rbrace = new BasicToken(tokenStream);
@@ -48,6 +54,11 @@ public class InitVal extends Node {
             Exp exp = new Exp(tokenStream);
             exp.parse();
             addChild(exp);
+            exps.add(exp);
         }
+    }
+
+    public ArrayList<Exp> getExps() {
+        return exps;
     }
 }

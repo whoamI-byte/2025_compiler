@@ -3,6 +3,7 @@ package midend.visit;
 import frontend.AllErrors;
 import frontend.unit.decl.*;
 import frontend.unit.exp.ConstExp;
+import frontend.unit.exp.Exp;
 import midend.Calculate;
 import midend.llvm.IrBuilder;
 import midend.llvm.constant.IrConst;
@@ -162,14 +163,14 @@ public class VisitorDecl {
             if (def.getSize() == null) {
                 //非数组类型
                 symbol = new Symbol(def.getName(), SymbolType.Int);
-                if (def.getValues().isEmpty()) {
+                if (!def.haveValue()) {
                     //默认赋0
                     IrGlobalValue valueAdress = new IrGlobalValue(new IrConstInt(0),
                             new IrPointerType(new IrBaseType(32)), IrBuilder.getGlobalValueName(def.getName()));
                     IrBuilder.addGlobalValue(valueAdress);
                     symbol.setIrValueAdress(valueAdress);
                 } else {
-                    IrValue initialValue = Calculate.calculateAdd(def.getValues().get(0).getAddExp());
+                    IrValue initialValue = Calculate.calculateAdd(def.getVarVals().get(0).getAddExp());
                     IrGlobalValue valueAdress = new IrGlobalValue((IrConstInt) initialValue,
                             new IrPointerType(initialValue.getType()), IrBuilder.getGlobalValueName(def.getName()));
                     IrBuilder.addGlobalValue(valueAdress);
@@ -180,8 +181,8 @@ public class VisitorDecl {
                 symbol = new Symbol(def.getName(), SymbolType.IntArray);
                 ArrayList<IrConst> values = new ArrayList<>();
 
-                for (ConstExp constExp : def.getValues()) {
-                    values.add((IrConstInt) Calculate.calculateAdd(constExp.getAddExp()));
+                for (Exp exp : def.getVarVals()) {
+                    values.add((IrConstInt) Calculate.calculateAdd(exp.getAddExp()));
                 }
 
                 IrConstArray irConstArray = new IrConstArray(symbol.getName(), size, values);
@@ -196,51 +197,66 @@ public class VisitorDecl {
             //局部变量
             if (def.getSize() == null) {
                 //非数组类型
-                IrValue initialValue = Calculate.calculateAdd(def.getValues().get(0).getAddExp());
-                symbol = new Symbol(def.getName(), SymbolType.Int);
+                if (!def.haveValue()) {
+                    symbol = new Symbol(def.getName(), SymbolType.Int);
+                    IrValue valueAdress = new AllocInstr(new IrBaseType(32));
+                    symbol.setIrValueAdress(valueAdress);
+                } else {
+                    IrValue initialValue = Calculate.calculateAdd(def.getVarVals().get(0).getAddExp());
+                    symbol = new Symbol(def.getName(), SymbolType.Int);
 
-                IrValue valueAdress = new AllocInstr(new IrBaseType(32));
-                symbol.setIrValueAdress(valueAdress);
-                new StoreInstr(initialValue, valueAdress);
+                    IrValue valueAdress = new AllocInstr(new IrBaseType(32));
+                    symbol.setIrValueAdress(valueAdress);
+                    new StoreInstr(initialValue, valueAdress);
+                }
             } else {
                 //数组类型需要给每一个地址赋值。
                 int size = ((IrConstInt)Calculate.calculateAdd(def.getSize().getAddExp())).getValue();
                 symbol = new Symbol(def.getName(), SymbolType.IntArray);
-                ArrayList<IrConstInt> values = new ArrayList<>();
+                if (!def.haveValue()) {
+                    IrArrayType irArrayType =  new IrArrayType(new IrBaseType(32), size);
+                    IrValue valueAdress = new AllocInstr(irArrayType);
+                    symbol.setIrValueAdress(valueAdress);
+                }
+                else {
+                    //有初值的情况
+                    ArrayList<IrConstInt> values = new ArrayList<>();
 
-                for (ConstExp constExp : def.getValues()) {
-                    values.add((IrConstInt) Calculate.calculateAdd(constExp.getAddExp()));
+                    for (Exp exp : def.getVarVals()) {
+                        values.add((IrConstInt) Calculate.calculateAdd(exp.getAddExp()));
+                    }
+
+                    IrArrayType irArrayType =  new IrArrayType(new IrBaseType(32), size);
+                    IrValue valueAdress = new AllocInstr(irArrayType);
+                    symbol.setIrValueAdress(valueAdress);
+
+                    IrValue address = valueAdress;
+
+                    for (int i = 0; i < size; i++) {
+                        if (i >= values.size()) {
+                            //剩下的全部初始化为0
+                            if (i == 0) {
+                                IrValue pointer = new GetPtrInstr(address, new IrConstInt(0));
+                                new StoreInstr(new IrConstInt(0), pointer);
+                                address = pointer;
+                            } else {
+                                IrValue pointer = new GetPtrInstr(address, new IrConstInt(1));
+                                new StoreInstr(new IrConstInt(0), pointer);
+                                address = pointer;
+                            }
+                        } else {
+                            if (i == 0) {
+                                IrValue pointer = new GetPtrInstr(address, new IrConstInt(0));
+                                new StoreInstr(values.get(i), pointer);
+                                address = pointer;
+                            } else {
+                                IrValue pointer = new GetPtrInstr(address, new IrConstInt(1));
+                                new StoreInstr(values.get(i), pointer);
+                                address = pointer;
+                            }
+                        }
                 }
 
-                IrArrayType irArrayType =  new IrArrayType(new IrBaseType(32), size);
-                IrValue valueAdress = new AllocInstr(irArrayType);
-                symbol.setIrValueAdress(valueAdress);
-
-                IrValue address = valueAdress;
-
-                for (int i = 0; i < size; i++) {
-                    if (i >= values.size()) {
-                        //剩下的全部初始化为0
-                        if (i == 0) {
-                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(0));
-                            new StoreInstr(pointer, new IrConstInt(0));
-                            address = pointer;
-                        } else {
-                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(1));
-                            new StoreInstr(pointer, new IrConstInt(0));
-                            address = pointer;
-                        }
-                    } else {
-                        if (i == 0) {
-                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(0));
-                            new StoreInstr(pointer, values.get(i));
-                            address = pointer;
-                        } else {
-                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(1));
-                            new StoreInstr(pointer, values.get(i));
-                            address = pointer;
-                        }
-                    }
                 }
             }
         }

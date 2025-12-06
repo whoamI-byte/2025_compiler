@@ -30,9 +30,17 @@ public class GetPtrInstr extends IrInstruction {
         if (ptr instanceof IrConstString) {
             return name + " = getelementptr " + ptr.getType() + ", " + ptr.getType() + "* " + ptr.getName()
                     +", i32 0, " + offset.getType().toString() + " " + offset.getName();
+        } else {
+            if (((IrPointerType)ptr.getType()).getTarget().isArray()) {
+                return name + " = getelementptr " + ((IrPointerType) ptr.getType()).getTarget().toString() + ", " +
+                        ptr.getType().toString() + " " + ptr.getName() + ", i32 0, "
+                        + offset.getType().toString() + " " + offset.getName();
+            } else {
+                return name + " = getelementptr " + ((IrPointerType) ptr.getType()).getTarget().toString() + ", " +
+                        ptr.getType().toString() + " " + ptr.getName() + ", "
+                        + offset.getType().toString() + " " + offset.getName();
+            }
         }
-        return name + " = getelementptr " + ((IrPointerType) ptr.getType()).getTarget().toString() + ", " +
-                ptr.getType().toString() + " " + ptr.getName() + ", i32 0, "
-                + offset.getType().toString() + " " + offset.getName();
+
     }
 }

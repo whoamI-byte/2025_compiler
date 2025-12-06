@@ -7,7 +7,7 @@ import midend.llvm.type.IrBaseType;
 public class IrConstString extends IrConst {
     private final String string;
     public IrConstString(String string, int size) {
-        super(IrBuilder.getStringName(), new IrArrayType(new IrBaseType(8), size));
+        super(IrBuilder.getStringName(), new IrArrayType(new IrBaseType(8), size + 1));
         this.string = string;
         IrBuilder.addConstString(this);
     }

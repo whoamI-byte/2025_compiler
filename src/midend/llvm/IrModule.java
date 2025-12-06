@@ -52,6 +52,7 @@ public class IrModule {
         sb.append("\n");
         for (IrFunction function: functions) {
             sb.append(function.toString());
+            sb.append("\n");
         }
 
         return sb.toString();

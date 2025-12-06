@@ -41,7 +41,7 @@ public class BrInstr extends IrInstruction {
     @Override
     public String toString() {
         if (must) {
-            return "br label " + getDestBlock().getLabel();
+            return "br label %" + getDestBlock().getLabel();
         } else {
             return "br i1 " + getCond().getName() + ", label %" + getTrueBlock().getLabel() +
                     ", label %" + getFalseBlock().getLabel();

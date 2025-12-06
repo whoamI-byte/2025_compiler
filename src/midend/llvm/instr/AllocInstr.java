@@ -17,6 +17,6 @@ public class AllocInstr extends IrInstruction {
 
     @Override
     public String toString() {
-        return name + " = alloca i32";
+        return name + " = alloca " + ((IrPointerType) type).getTarget().toString();
     }
 }

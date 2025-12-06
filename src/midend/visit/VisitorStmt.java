@@ -88,7 +88,6 @@ public class VisitorStmt {
             visitCond(cond);
             Calculate.calculateCond(cond, cycle, falseBlock);
         }
-        new BrInstr(cycle);
 
         IrBuilder.setCurrentBasicBlock(cycle);
         Stmt stmt1 = stmt.getStmt1();
@@ -134,7 +133,6 @@ public class VisitorStmt {
             //先处理cond
             Calculate.calculateCond(cond, ifBlock, elseBlock);
             //然后回到ifBlock
-            new BrInstr(ifBlock);
             IrBuilder.setCurrentBasicBlock(ifBlock);
             Stmt stmt1 = stmt.getStmt1();
             VisitorStmt.visit(stmt1, needReturn);
@@ -155,9 +153,7 @@ public class VisitorStmt {
 
             Calculate.calculateCond(cond, ifBlock, nextBlock);
 
-            new BrInstr(ifBlock);
             IrBuilder.setCurrentBasicBlock(ifBlock);
-
             Stmt stmt1 = stmt.getStmt1();
             VisitorStmt.visit(stmt1, needReturn);
             new BrInstr(nextBlock);
