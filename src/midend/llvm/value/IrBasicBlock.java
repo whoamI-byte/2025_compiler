@@ -2,6 +2,7 @@ package midend.llvm.value;
 
 import midend.llvm.IrBuilder;
 import midend.llvm.instr.BrInstr;
+import midend.llvm.instr.ReturnInstr;
 import midend.llvm.type.IrBasicBlockType;
 
 import java.util.ArrayList;
@@ -42,21 +43,20 @@ public class IrBasicBlock extends IrValue{
     }
 
     public void check() {
-        int first_br = -1;
+        int first_jump = -1;
         for (int i = 0; i < this.instructions.size(); i++) {
             IrInstruction instruction = this.instructions.get(i);
-            if (instruction instanceof BrInstr) {
-                first_br = i;
+            if (instruction instanceof BrInstr || instruction instanceof ReturnInstr) {
+                first_jump = i;
                 break;
             }
         }
         if (this.instructions.size() == 0) {
             isEmpty = true;
         }
-        if (first_br < this.instructions.size() - 1 && (first_br != -1)) {
-            instructions.subList(first_br + 1, instructions.size()).clear();
+        if (first_jump < this.instructions.size() - 1 && (first_jump != -1)) {
+            instructions.subList(first_jump + 1, instructions.size()).clear();
         }
-
     }
 
     @Override
