@@ -164,7 +164,15 @@ public class Calculate {
                             }
                             else {
                                 //下标不是常量时，我们需要生成指令取值
-                                throw new RuntimeException("数组左值的下标不是常量");
+                                IrValue pointer = symbol.getIrValueAdress();
+                                IrValue valueAddress;
+                                if (((IrPointerType)pointer.getType()).getTarget().isArray()) {
+                                    valueAddress = new GetPtrInstr(pointer, offset);
+                                } else {
+                                    valueAddress = new LoadInstr(pointer);
+                                    valueAddress = new GetPtrInstr(valueAddress, offset);
+                                }
+                                return new LoadInstr(valueAddress);
                             }
                         } else {
                             return new GetPtrInstr(symbol.getIrValueAdress(), new IrConstInt(0));
