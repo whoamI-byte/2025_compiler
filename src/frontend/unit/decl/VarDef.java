@@ -49,7 +49,6 @@ public class VarDef extends Node {
                 AllErrors.addError("k", leftLine);
             }
         }
-
         if (getCurToken().getType() == Token.Type.ASSIGN) {
             BasicToken assign = new BasicToken(tokenStream);
             assign.parse();
