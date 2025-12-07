@@ -153,16 +153,23 @@ public class Calculate {
                 //TODO处理全局变量初值中有变量的情况。
                 if (symbol.isConst()) {
                     if (symbol.isArray()) {
-                        IrValue offset = calculateAdd(lVal.getExp().getAddExp());
-                        if (offset instanceof IrConstInt) {
-                            int position =  ((IrConstInt) offset).getValue();
-                            IrConstArray irConstArray = (IrConstArray) symbol.getIrConst();
-                            IrConstInt irConstInt = irConstArray.getArrayInt(position);
+                        if (lVal.isWithIndex()) {
+                            IrValue offset = calculateAdd(lVal.getExp().getAddExp());
+                            if (offset instanceof IrConstInt) {
+                                int position =  ((IrConstInt) offset).getValue();
+                                IrConstArray irConstArray = (IrConstArray) symbol.getIrConst();
+                                IrConstInt irConstInt = irConstArray.getArrayInt(position);
 
-                            return irConstInt;
+                                return irConstInt;
+                            }
+                            else {
+                                //下标不是常量时，我们需要生成指令取值
+                                throw new RuntimeException("数组左值的下标不是常量");
+                            }
                         } else {
-                            throw new RuntimeException("数组左值的下标不是常量");
+                            return new GetPtrInstr(symbol.getIrValueAdress(), new IrConstInt(0));
                         }
+
                     } else {
                         IrConstInt irConstInt = (IrConstInt) symbol.getIrConst();
                         return irConstInt;
@@ -182,7 +189,10 @@ public class Calculate {
                         return new LoadInstr(valueAddress);
                     } else {
                         if (symbol.isArray()) {
-                            return new GetPtrInstr(symbol.getIrValueAdress(), new IrConstInt(0));
+                            if (((IrPointerType)symbol.getIrValueAdress().getType()).getTarget().isArray()) {
+                                return new GetPtrInstr(symbol.getIrValueAdress(), new IrConstInt(0));
+                            }
+                            return new LoadInstr (symbol.getIrValueAdress());
                         }
                         return new LoadInstr(symbol.getIrValueAdress());
                     }

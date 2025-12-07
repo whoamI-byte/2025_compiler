@@ -42,7 +42,7 @@ public class VisitorDecl {
     }
 
     private static void visitConstDef(Def def) {
-        //对于常量不存储地址，直接存值。
+        //对于常量不只存储地址，还要直接存值。
         Symbol symbol;
         SymbolTable curTable = SymbolControl.getCurTable();
         if (SymbolControl.isRoot()) {
@@ -55,6 +55,7 @@ public class VisitorDecl {
                         new IrPointerType(initialValue.getType()), IrBuilder.getGlobalValueName(def.getName()));
                 IrBuilder.addGlobalValue(valueAdress);
                 symbol.setIrConst((IrConstInt) initialValue);
+                symbol.setIrValueAdress(valueAdress);
             } else {
                 int size = ((IrConstInt)Calculate.calculateAdd(def.getSize().getAddExp())).getValue();
                 symbol = new Symbol(def.getName(), SymbolType.ConstIntArray);
@@ -70,6 +71,7 @@ public class VisitorDecl {
 
                 IrBuilder.addGlobalValue(valueAdress);
                 symbol.setIrConst(irConstArray);
+                symbol.setIrValueAdress(valueAdress);
             }
             symbol.setGlobal(true);
         } else {
@@ -92,6 +94,33 @@ public class VisitorDecl {
 
                 IrConstArray irConstArray = new IrConstArray(symbol.getName(), size, values);
                 symbol.setIrConst(irConstArray);
+                //还要分配地址将值存进去，存常量值只是为了简化计算而已。
+                IrValue address = new AllocInstr(irConstArray.getType());
+                symbol.setIrValueAdress(address);
+                for (int i = 0; i < size; i++) {
+                    if (i >= values.size()) {
+                        //剩下的全部初始化为0
+                        if (i == 0) {
+                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(0));
+                            new StoreInstr(new IrConstInt(0), pointer);
+                            address = pointer;
+                        } else {
+                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(1));
+                            new StoreInstr(new IrConstInt(0), pointer);
+                            address = pointer;
+                        }
+                    } else {
+                        if (i == 0) {
+                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(0));
+                            new StoreInstr(values.get(i), pointer);
+                            address = pointer;
+                        } else {
+                            IrValue pointer = new GetPtrInstr(address, new IrConstInt(1));
+                            new StoreInstr(values.get(i), pointer);
+                            address = pointer;
+                        }
+                    }
+                }
             }
         }
         if (!curTable.addSymbol(symbol)) {
@@ -119,13 +148,14 @@ public class VisitorDecl {
         if (def.getSize() == null) {
             //非数组类型
             symbol = new Symbol(def.getName(), SymbolType.StaticInt);
-            if (def.getValues().isEmpty()) {
+            if (def.getVarVals().isEmpty()) {
                 IrGlobalValue valueAdress = new IrGlobalValue(new IrConstInt(0),
-                        new IrPointerType(new IrBaseType(32)), IrBuilder.getGlobalValueName(def.getName()));
+                        new IrPointerType(new IrBaseType(32)),
+                        IrBuilder.getGlobalValueName(def.getName()) + "." + IrBuilder.globalCounter++);
                 IrBuilder.addGlobalValue(valueAdress);
                 symbol.setIrValueAdress(valueAdress);
             } else {
-                IrValue initialValue = Calculate.calculateAdd(def.getValues().get(0).getAddExp());
+                IrValue initialValue = Calculate.calculateAdd(def.getVarVals().get(0).getAddExp());
                 IrGlobalValue valueAdress = new IrGlobalValue((IrConstInt) initialValue,
                         new IrPointerType(initialValue.getType()),
                         IrBuilder.getGlobalValueName(def.getName()) + "." + IrBuilder.globalCounter++);
@@ -138,8 +168,8 @@ public class VisitorDecl {
             symbol = new Symbol(def.getName(), SymbolType.StaticIntArray);
             ArrayList<IrConst> values = new ArrayList<>();
 
-            for (ConstExp constExp : def.getValues()) {
-                values.add((IrConstInt) Calculate.calculateAdd(constExp.getAddExp()));
+            for (Exp exp : def.getVarVals()) {
+                values.add((IrConstInt) Calculate.calculateAdd(exp.getAddExp()));
             }
 
             IrConstArray irConstArray = new IrConstArray(symbol.getName(), size, values);
