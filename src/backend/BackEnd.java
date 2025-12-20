@@ -21,5 +21,6 @@ public class BackEnd {
         MipsBuilder.setMipsModule(mipsModule);
         irModule.toMips();
         mipsModule.print(writer);
+
     }
 }
