@@ -1,5 +1,6 @@
 package midend.llvm.constant;
 
+import backend.mips.assembly.data.Asciiz;
 import midend.llvm.IrBuilder;
 import midend.llvm.type.IrArrayType;
 import midend.llvm.type.IrBaseType;
@@ -25,5 +26,18 @@ public class IrConstString extends IrConst {
         }
         sb.append("\\00\"");
         return sb.toString();
+    }
+
+    @Override
+    public void toMips() {
+        StringBuilder sb = new StringBuilder();
+        for (char c : string.toCharArray()) {
+            if (c == '\n') {
+                sb.append("\\n");
+            } else {
+                sb.append(c);
+            }
+        }
+        new Asciiz(getMipsLabel(), sb.toString());
     }
 }

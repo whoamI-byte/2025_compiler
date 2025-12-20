@@ -1,5 +1,7 @@
 package midend.llvm.instr;
 
+import backend.mips.Register;
+import backend.mips.assembly.text.LDST;
 import midend.llvm.IrBuilder;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.type.IrType;
@@ -31,5 +33,17 @@ public class StoreInstr extends IrInstruction {
     public String toString() {
         return "store " + getStoreValue().getType().toString() + " " + getStoreValue().getName() + ", "
                 + getAddressValue().getType().toString() + " " + getAddressValue().getName();
+    }
+
+    @Override
+    public void toMips() {
+        //偏移量固定为0
+        Register store = getRegOrK0(getStoreValue());
+        Register address = getRegOrK1(getAddressValue());
+
+        loadValueToReg(getStoreValue(), store);
+        loadValueToReg(getAddressValue(), address);
+
+        new LDST(store, address, 0, false);
     }
 }

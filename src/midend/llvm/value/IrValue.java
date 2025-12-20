@@ -31,4 +31,11 @@ public class IrValue {
             return "";
         }
 
+        public void toMips(){
+
+        }
+
+        public String getMipsLabel() {
+            return this.name.substring(1).replace(".","_");
+        }
 }

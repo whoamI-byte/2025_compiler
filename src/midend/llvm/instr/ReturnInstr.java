@@ -1,5 +1,8 @@
 package midend.llvm.instr;
 
+import backend.mips.Register;
+import backend.mips.assembly.text.JUMP;
+import backend.mips.assembly.text.MOVE;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrInstruction;
 import midend.llvm.value.IrValue;
@@ -31,5 +34,17 @@ public class ReturnInstr extends IrInstruction {
             return "ret " + returnValue.getType().toString() + " " + returnValue.getName();
         }
         return "ret void";
+    }
+
+    @Override
+    public void toMips() {
+
+        if (!values.isEmpty()) {
+            Register returnRegister = getRegOrK0(getReturnValue());
+            loadValueToReg(getReturnValue(), returnRegister);
+            new MOVE(Register.V0, returnRegister);
+        }
+
+        new JUMP(null, false);
     }
 }

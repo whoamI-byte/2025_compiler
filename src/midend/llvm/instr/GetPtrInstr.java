@@ -1,5 +1,8 @@
 package midend.llvm.instr;
 
+import backend.mips.Register;
+import backend.mips.assembly.text.*;
+import midend.llvm.constant.IrConstInt;
 import midend.llvm.constant.IrConstString;
 import midend.llvm.type.IrArrayType;
 import midend.llvm.type.IrBaseType;
@@ -41,6 +44,30 @@ public class GetPtrInstr extends IrInstruction {
                         + offset.getType().toString() + " " + offset.getName();
             }
         }
+    }
 
+    @Override
+    public void toMips() {
+        //由于字符串常量的缘故，这里分开处理，对于字符串常量不再取地址而是直接输出。
+        if (getPtr() instanceof IrConstString) {
+            new LA(getPtr().getMipsLabel(), Register.A0);
+            new LI(Register.V0, 4);
+            new Syscall();
+        } else {
+            Register pointerReg = getRegOrK0(getPtr());
+            Register offsetReg = getRegOrK1(getOffset());
+            Register resultReg = getRegOrK1(this);
+
+            loadValueToReg(getPtr(), pointerReg);
+            if (getOffset() instanceof IrConstInt) {
+                new ALU(ALU.Op.ADD, resultReg, pointerReg, ((IrConstInt) getOffset()).getValue() * 4);
+            } else {
+                loadValueToReg(getOffset(), offsetReg);
+                //这里将offset左移两位后保存到result中，防止修改原来的值。
+                new SLL(2, offsetReg, resultReg);
+                new ALU(ALU.Op.ADD, resultReg, pointerReg, resultReg);
+            }
+            saveRegResultToValue(this, resultReg);
+        }
     }
 }

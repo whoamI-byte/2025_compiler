@@ -36,4 +36,8 @@ public class MidEnd {
             throw new RuntimeException(e);
         }
     }
+
+    public IrModule getIrModule() {
+        return module;
+    }
 }

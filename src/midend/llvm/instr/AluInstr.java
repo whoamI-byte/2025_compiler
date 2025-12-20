@@ -1,5 +1,8 @@
 package midend.llvm.instr;
 
+import backend.mips.Register;
+import backend.mips.assembly.text.ALU;
+import midend.Optimise;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrInstruction;
 import midend.llvm.value.IrValue;
@@ -39,5 +42,74 @@ public class AluInstr extends IrInstruction {
         sb.append(op.toString());
         sb.append(" i32 " + getOprand1().getName() + ", " + getOprand2().getName());
         return sb.toString();
+    }
+
+    @Override
+    public void toMips() {
+        Register oprand1 = getRegOrK0(getOprand1());
+        Register oprand2 = getRegOrK1(getOprand2());
+        Register result = getRegOrK0(this); //这里只是暂时存储结果的地方，后面需要根据情况移到栈中或自己的寄存器中。
+        //这里可以选择是否开启优化
+        if (Optimise.optimise) {
+
+        } else {
+              loadValueToReg(getOprand1(), oprand1);
+              loadValueToReg(getOprand2(), oprand2);
+              generateALU(op, result, oprand1, oprand2);
+        }
+        saveRegResultToValue(this, result);//将结果保存在该指令的寄存器或内存中。
+    }
+
+    private void generateALU(Op op, Register result, Register reg1, Register reg2) {
+        switch (op) {
+            case add:
+                new ALU(ALU.Op.ADD, result, reg1, reg2);
+                break;
+            case sub:
+                new ALU(ALU.Op.SUB, result, reg1, reg2);
+                break;
+            case mul:
+                new ALU(ALU.Op.MULT, result, reg1, reg2);
+                break;
+            case sdiv:
+                new ALU(ALU.Op.DIV, result, reg1, reg2);
+                break;
+            case srem:
+                new ALU(ALU.Op.SREM, result, reg1, reg2);
+                break;
+            case and:
+                new ALU(ALU.Op.AND, result, reg1, reg2);
+                break;
+            case or:
+                new ALU(ALU.Op.OR, result, reg1, reg2);
+                break;
+        }
+    }
+
+    //之后优化用
+    private void generateALU(Op op, Register result, Register reg1, int num) {
+        switch (op) {
+            case add:
+                new ALU(ALU.Op.ADD, result, reg1, num);
+                break;
+            case sub:
+                new ALU(ALU.Op.SUB, result, reg1, num);
+                break;
+            case mul:
+                new ALU(ALU.Op.MULT, result, reg1, num);
+                break;
+            case sdiv:
+                new ALU(ALU.Op.DIV, result, reg1, num);
+                break;
+            case srem:
+                new ALU(ALU.Op.SREM, result, reg1, num);
+                break;
+            case and:
+                new ALU(ALU.Op.AND, result, reg1, num);
+                break;
+            case or:
+                new ALU(ALU.Op.OR, result, reg1, num);
+                break;
+        }
     }
 }

@@ -22,4 +22,9 @@ public class TruncInstr extends IrInstruction {
         return name + " = trunc " + getOriginValue().getType().toString() + " " + getOriginValue().getName()
                 + " to " + targetType.toString();
     }
+
+    @Override
+    public void toMips() {
+        //因为没有用到所以就不写了。
+    }
 }

@@ -1,5 +1,9 @@
 package midend.llvm.instr;
 
+import backend.mips.MipsBuilder;
+import backend.mips.Register;
+import backend.mips.assembly.text.BRANCH;
+import backend.mips.assembly.text.JUMP;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrBasicBlock;
 import midend.llvm.value.IrInstruction;
@@ -53,4 +57,16 @@ public class BrInstr extends IrInstruction {
         }
     }
 
+    @Override
+    public void toMips() {
+        if (must) {
+            new JUMP(getDestBlock().getMipsLabel(), false);
+        } else {
+            Register cond = getRegOrK0(getCond());
+            loadValueToReg(getCond(), cond);
+
+            new BRANCH(getTrueBlock().getMipsLabel(), cond);
+            new JUMP(getFalseBlock().getMipsLabel(), false);
+        }
+    }
 }

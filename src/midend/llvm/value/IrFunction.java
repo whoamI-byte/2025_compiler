@@ -1,13 +1,21 @@
 package midend.llvm.value;
 
+import backend.mips.MipsBuilder;
+import backend.mips.Register;
+import backend.mips.assembly.text.LABEL;
+import backend.mips.assembly.text.LDST;
 import midend.llvm.IrBuilder;
 import midend.llvm.instr.BrInstr;
 import midend.llvm.type.IrFunctionType;
 import midend.llvm.type.IrType;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class IrFunction extends IrValue {
+
+    //value-寄存器表
+    private HashMap<IrValue, Register> valueToRegister = new HashMap<>();
 
     private ArrayList<IrBasicBlock> blocks;//内部的基本块
 
@@ -30,6 +38,22 @@ public class IrFunction extends IrValue {
 
     public void addParameter(IrParameter parameter) {
         parameters.add(parameter);
+    }
+
+    public HashMap<IrValue, Register> getValueToRegister() {
+        return valueToRegister;
+    }
+
+    public void checkBlock() {
+        for (int i = 0; i < blocks.size(); i++) {
+            IrBasicBlock block = blocks.get(i);
+            block.check();
+            if (block.isEmpty && i < blocks.size() - 1) {
+                IrBuilder.setCurrentBasicBlock(block);
+                new BrInstr(blocks.get(i + 1));
+                blocks.get(i+1).addPred(block);
+            }
+        }
     }
 
     @Override
@@ -57,5 +81,29 @@ public class IrFunction extends IrValue {
         }
         sb.append("}\n");
         return sb.toString();
+    }
+
+    @Override
+    public void toMips() {
+        checkBlock();
+
+        new LABEL(name.substring(1));
+        MipsBuilder.setNewFunction(this);
+        //为参数分配寄存器或栈空间
+        for (int i = 0; i < parameters.size(); i++) {
+            if (i < 4) {
+                MipsBuilder.allocateRegForParam(parameters.get(i),
+                        Register.getRegister(i + Register.A0.ordinal()));
+            } else {
+                int address = MipsBuilder.allocateStackForValue(parameters.get(i));
+                new LDST(Register.T8, Register.SP, (parameters.size() - i - 1) * 4, true);
+                new LDST(Register.T8, Register.SP, address, false);
+            }
+
+        }
+
+        for (IrBasicBlock block : blocks) {
+            block.toMips();
+        }
     }
 }

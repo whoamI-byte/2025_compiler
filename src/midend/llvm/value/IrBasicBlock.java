@@ -1,5 +1,6 @@
 package midend.llvm.value;
 
+import backend.mips.assembly.text.LABEL;
 import midend.llvm.IrBuilder;
 import midend.llvm.instr.BrInstr;
 import midend.llvm.instr.ReturnInstr;
@@ -59,6 +60,10 @@ public class IrBasicBlock extends IrValue{
         }
     }
 
+    public String getMipsLabel() {
+        return function.getName().substring(1) +"_" + name;
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -82,5 +87,13 @@ public class IrBasicBlock extends IrValue{
             sb.append(instruction.toString() + "\n");
         }
         return sb.toString();
+    }
+
+    @Override
+    public void toMips() {
+        new LABEL(getMipsLabel());
+        for (IrInstruction instruction : instructions) {
+            instruction.toMips();
+        }
     }
 }

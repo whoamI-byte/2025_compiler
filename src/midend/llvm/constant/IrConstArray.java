@@ -23,6 +23,10 @@ public class IrConstArray extends IrConst {
         return (IrConstInt) arrayList.get(position);
     }
 
+    public int getSize() {
+        return size;
+    }
+
     @Override
     public String toString()
     {

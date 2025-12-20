@@ -1,5 +1,8 @@
 package midend.llvm.instr;
 
+import backend.mips.Register;
+import backend.mips.assembly.text.COMPARE;
+import midend.Optimise;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrInstruction;
 import midend.llvm.value.IrValue;
@@ -35,5 +38,22 @@ public class CmpInstr extends IrInstruction {
     public String toString() {
         return name + " = icmp " + op.toString() + " i32 " + getOprand1().getName()
                 + ", " + getOprand2().getName();
+    }
+
+    @Override
+    public void toMips() {
+        Register reg1 = getRegOrK0(getOprand1());
+        Register reg2 = getRegOrK1(getOprand2());
+        Register result = getRegOrK0(this);
+
+        loadValueToReg(getOprand1(), reg1);
+        loadValueToReg(getOprand2(), reg2);
+
+        if (Optimise.optimise) {
+
+        } else {
+            new COMPARE(COMPARE.Op.getOp(op.name()), result, reg1, reg2);
+        }
+        saveRegResultToValue(this, result);
     }
 }

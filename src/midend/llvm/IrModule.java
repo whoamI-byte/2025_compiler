@@ -1,5 +1,10 @@
 package midend.llvm;
 
+import backend.mips.Register;
+import backend.mips.assembly.text.JUMP;
+import backend.mips.assembly.text.LABEL;
+import backend.mips.assembly.text.LI;
+import backend.mips.assembly.text.Syscall;
 import midend.llvm.constant.IrConstString;
 import midend.llvm.value.IrFunction;
 import midend.llvm.value.IrGlobalValue;
@@ -58,4 +63,22 @@ public class IrModule {
         return sb.toString();
     }
 
+    public void toMips() {
+        for (IrGlobalValue global: globals) {
+            global.toMips();
+        }
+        for (IrConstString constString: constStrings) {
+            constString.toMips();
+        }
+
+        new JUMP("main", true);
+        new JUMP("goodbye", false);
+        for (IrFunction function: functions) {
+            function.toMips();
+        }
+
+        new LABEL("goodbye");
+        new LI(Register.V0, 10);
+        new Syscall();
+    }
 }
