@@ -1,0 +1,464 @@
+.data:
+	_str_0: .asciiz "=== Test 1: Basic const dependency ===\n"
+	_str_1: .asciiz "a = "
+	_str_2: .asciiz " (expected: 3)\n"
+	_str_3: .asciiz "b = a + 2 = "
+	_str_4: .asciiz " (expected: 5)\n"
+	_str_5: .asciiz "c = b * a = "
+	_str_6: .asciiz " (expected: 15)\n"
+	_str_7: .asciiz "\n=== Test 2: Array with const size ===\n"
+	_str_8: .asciiz "Array size: "
+	_str_9: .asciiz "\n"
+	_str_10: .asciiz "\n=== Test 3: Array boundary access ===\n"
+	_str_11: .asciiz "arr[0] = "
+	_str_12: .asciiz "\n"
+	_str_13: .asciiz "arr["
+	_str_14: .asciiz "] = "
+	_str_15: .asciiz "\n"
+	_str_16: .asciiz "\n=== Test 4: Middle element access ===\n"
+	_str_17: .asciiz "mid index = "
+	_str_18: .asciiz "\n"
+	_str_19: .asciiz "arr["
+	_str_20: .asciiz "] = "
+	_str_21: .asciiz "\n"
+	_str_22: .asciiz "\n=== Test 5: Loop with const ===\n"
+	_str_23: .asciiz "Filled array with loop\n"
+	_str_24: .asciiz "\n=== Test 6: Verify array values ===\n"
+	_str_25: .asciiz "arr[0] = "
+	_str_26: .asciiz " (expected: 0)\n"
+	_str_27: .asciiz "arr[1] = "
+	_str_28: .asciiz " (expected: 10)\n"
+	_str_29: .asciiz "arr["
+	_str_30: .asciiz "] = "
+	_str_31: .asciiz " (expected: "
+	_str_32: .asciiz ")\n"
+	_str_33: .asciiz "\n=== Test 7: Const in expression ===\n"
+	_str_34: .asciiz "x = a * b + c = "
+	_str_35: .asciiz " (expected: "
+	_str_36: .asciiz ")\n"
+	_str_37: .asciiz "\n=== Test 8: Const as array index ===\n"
+	_str_38: .asciiz "arr[idx1="
+	_str_39: .asciiz "] = "
+	_str_40: .asciiz "\n"
+	_str_41: .asciiz "arr[idx2="
+	_str_42: .asciiz "] = "
+	_str_43: .asciiz "\n"
+	_str_44: .asciiz "\n=== Test 9: Nested const calculation ===\n"
+	_str_45: .asciiz "d = c - b = "
+	_str_46: .asciiz " (expected: 10)\n"
+	_str_47: .asciiz "e = d / a = "
+	_str_48: .asciiz " (expected: 3)\n"
+	_str_49: .asciiz "\n=== Test 10: Boundary check ===\n"
+	_str_50: .asciiz "Array size is positive: "
+	_str_51: .asciiz "\n"
+	_str_52: .asciiz "Array size is reasonable: "
+	_str_53: .asciiz "\n"
+	_str_54: .asciiz "\n=== All tests completed ===\n"
+.text:
+	jal main
+	j goodbye
+main:
+main_Block_0:
+	la $a0, _str_0
+	li $v0, 4
+	syscall
+	la $a0, _str_1
+	li $v0, 4
+	syscall
+	li $a0, 3
+	li $v0, 1
+	syscall
+	la $a0, _str_2
+	li $v0, 4
+	syscall
+	la $a0, _str_3
+	li $v0, 4
+	syscall
+	li $a0, 5
+	li $v0, 1
+	syscall
+	la $a0, _str_4
+	li $v0, 4
+	syscall
+	la $a0, _str_5
+	li $v0, 4
+	syscall
+	li $a0, 15
+	li $v0, 1
+	syscall
+	la $a0, _str_6
+	li $v0, 4
+	syscall
+	la $a0, _str_7
+	li $v0, 4
+	syscall
+	add $t8, $sp, -60
+	sw $t8, -64($sp)
+	la $a0, _str_8
+	li $v0, 4
+	syscall
+	li $a0, 15
+	li $v0, 1
+	syscall
+	la $a0, _str_9
+	li $v0, 4
+	syscall
+	la $a0, _str_10
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 0
+	sw $t9, -68($sp)
+	li $t8, 100
+	lw $t9, -68($sp)
+	sw $t8, 0($t9)
+	lw $t8, -64($sp)
+	add $t9, $t8, 0
+	sw $t9, -72($sp)
+	lw $t8, -72($sp)
+	lw $t9, 0($t8)
+	sw $t9, -76($sp)
+	la $a0, _str_11
+	li $v0, 4
+	syscall
+	lw $a0, -76($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_12
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 56
+	sw $t9, -80($sp)
+	li $t8, 200
+	lw $t9, -80($sp)
+	sw $t8, 0($t9)
+	lw $t8, -64($sp)
+	add $t9, $t8, 56
+	sw $t9, -84($sp)
+	lw $t8, -84($sp)
+	lw $t9, 0($t8)
+	sw $t9, -88($sp)
+	la $a0, _str_13
+	li $v0, 4
+	syscall
+	li $a0, 14
+	li $v0, 1
+	syscall
+	la $a0, _str_14
+	li $v0, 4
+	syscall
+	lw $a0, -88($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_15
+	li $v0, 4
+	syscall
+	la $a0, _str_16
+	li $v0, 4
+	syscall
+	la $a0, _str_17
+	li $v0, 4
+	syscall
+	li $a0, 7
+	li $v0, 1
+	syscall
+	la $a0, _str_18
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 28
+	sw $t9, -92($sp)
+	li $t8, 150
+	lw $t9, -92($sp)
+	sw $t8, 0($t9)
+	lw $t8, -64($sp)
+	add $t9, $t8, 28
+	sw $t9, -96($sp)
+	lw $t8, -96($sp)
+	lw $t9, 0($t8)
+	sw $t9, -100($sp)
+	la $a0, _str_19
+	li $v0, 4
+	syscall
+	li $a0, 7
+	li $v0, 1
+	syscall
+	la $a0, _str_20
+	li $v0, 4
+	syscall
+	lw $a0, -100($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_21
+	li $v0, 4
+	syscall
+	la $a0, _str_22
+	li $v0, 4
+	syscall
+	add $t8, $sp, -104
+	sw $t8, -108($sp)
+	li $t8, 0
+	lw $t9, -108($sp)
+	sw $t8, 0($t9)
+	j main_Block_1
+main_Block_1:
+	lw $t8, -108($sp)
+	lw $t9, 0($t8)
+	sw $t9, -112($sp)
+	lw $t8, -112($sp)
+	li $t9, 15
+	slt $t8, $t8, $t9
+	sw $t8, -116($sp)
+	lw $t8, -116($sp)
+	sw $t8, -120($sp)
+	lw $t8, -120($sp)
+	li $t9, 0
+	sne $t8, $t8, $t9
+	sw $t8, -124($sp)
+	lw $t8, -124($sp)
+	bne $zero, $t8, main_Block_2
+	j main_Block_4
+main_Block_2:
+	lw $t8, -108($sp)
+	lw $t9, 0($t8)
+	sw $t9, -128($sp)
+	lw $t8, -128($sp)
+	li $t9, 10
+	mult $t8, $t9
+	mflo $t8
+	sw $t8, -132($sp)
+	lw $t8, -108($sp)
+	lw $t9, 0($t8)
+	sw $t9, -136($sp)
+	lw $t8, -64($sp)
+	lw $t9, -136($sp)
+	sll $t9, $t9, 2
+	add $t9, $t8, $t9
+	sw $t9, -140($sp)
+	lw $t8, -132($sp)
+	lw $t9, -140($sp)
+	sw $t8, 0($t9)
+	j main_Block_3
+main_Block_3:
+	lw $t8, -108($sp)
+	lw $t9, 0($t8)
+	sw $t9, -144($sp)
+	lw $t8, -144($sp)
+	li $t9, 1
+	add $t8, $t8, $t9
+	sw $t8, -148($sp)
+	lw $t8, -148($sp)
+	lw $t9, -108($sp)
+	sw $t8, 0($t9)
+	j main_Block_1
+main_Block_4:
+	la $a0, _str_23
+	li $v0, 4
+	syscall
+	la $a0, _str_24
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 0
+	sw $t9, -152($sp)
+	lw $t8, -152($sp)
+	lw $t9, 0($t8)
+	sw $t9, -156($sp)
+	la $a0, _str_25
+	li $v0, 4
+	syscall
+	lw $a0, -156($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_26
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 4
+	sw $t9, -160($sp)
+	lw $t8, -160($sp)
+	lw $t9, 0($t8)
+	sw $t9, -164($sp)
+	la $a0, _str_27
+	li $v0, 4
+	syscall
+	lw $a0, -164($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_28
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 56
+	sw $t9, -168($sp)
+	lw $t8, -168($sp)
+	lw $t9, 0($t8)
+	sw $t9, -172($sp)
+	la $a0, _str_29
+	li $v0, 4
+	syscall
+	li $a0, 14
+	li $v0, 1
+	syscall
+	la $a0, _str_30
+	li $v0, 4
+	syscall
+	lw $a0, -172($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_31
+	li $v0, 4
+	syscall
+	li $a0, 140
+	li $v0, 1
+	syscall
+	la $a0, _str_32
+	li $v0, 4
+	syscall
+	la $a0, _str_33
+	li $v0, 4
+	syscall
+	la $a0, _str_34
+	li $v0, 4
+	syscall
+	li $a0, 30
+	li $v0, 1
+	syscall
+	la $a0, _str_35
+	li $v0, 4
+	syscall
+	li $a0, 30
+	li $v0, 1
+	syscall
+	la $a0, _str_36
+	li $v0, 4
+	syscall
+	la $a0, _str_37
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 0
+	sw $t9, -176($sp)
+	lw $t8, -176($sp)
+	lw $t9, 0($t8)
+	sw $t9, -180($sp)
+	la $a0, _str_38
+	li $v0, 4
+	syscall
+	li $a0, 0
+	li $v0, 1
+	syscall
+	la $a0, _str_39
+	li $v0, 4
+	syscall
+	lw $a0, -180($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_40
+	li $v0, 4
+	syscall
+	lw $t8, -64($sp)
+	add $t9, $t8, 56
+	sw $t9, -184($sp)
+	lw $t8, -184($sp)
+	lw $t9, 0($t8)
+	sw $t9, -188($sp)
+	la $a0, _str_41
+	li $v0, 4
+	syscall
+	li $a0, 14
+	li $v0, 1
+	syscall
+	la $a0, _str_42
+	li $v0, 4
+	syscall
+	lw $a0, -188($sp)
+	li $v0, 1
+	syscall
+	la $a0, _str_43
+	li $v0, 4
+	syscall
+	la $a0, _str_44
+	li $v0, 4
+	syscall
+	la $a0, _str_45
+	li $v0, 4
+	syscall
+	li $a0, 10
+	li $v0, 1
+	syscall
+	la $a0, _str_46
+	li $v0, 4
+	syscall
+	la $a0, _str_47
+	li $v0, 4
+	syscall
+	li $a0, 3
+	li $v0, 1
+	syscall
+	la $a0, _str_48
+	li $v0, 4
+	syscall
+	la $a0, _str_49
+	li $v0, 4
+	syscall
+	li $t8, 15
+	li $t9, 0
+	sgt $t8, $t8, $t9
+	sw $t8, -192($sp)
+	lw $t8, -192($sp)
+	sw $t8, -196($sp)
+	lw $t8, -196($sp)
+	li $t9, 0
+	sne $t8, $t8, $t9
+	sw $t8, -200($sp)
+	lw $t8, -200($sp)
+	bne $zero, $t8, main_Block_5
+	j main_Block_6
+main_Block_5:
+	la $a0, _str_50
+	li $v0, 4
+	syscall
+	li $a0, 15
+	li $v0, 1
+	syscall
+	la $a0, _str_51
+	li $v0, 4
+	syscall
+	j main_Block_6
+main_Block_6:
+	li $t8, 15
+	li $t9, 100
+	sle $t8, $t8, $t9
+	sw $t8, -204($sp)
+	lw $t8, -204($sp)
+	sw $t8, -208($sp)
+	lw $t8, -208($sp)
+	li $t9, 0
+	sne $t8, $t8, $t9
+	sw $t8, -212($sp)
+	lw $t8, -212($sp)
+	bne $zero, $t8, main_Block_7
+	j main_Block_8
+main_Block_7:
+	la $a0, _str_52
+	li $v0, 4
+	syscall
+	li $a0, 15
+	li $v0, 1
+	syscall
+	la $a0, _str_53
+	li $v0, 4
+	syscall
+	j main_Block_8
+main_Block_8:
+	la $a0, _str_54
+	li $v0, 4
+	syscall
+	li $t8, 0
+	move $v0, $t8
+	jr $ra
+goodbye:
+	li $v0, 10
+	syscall

@@ -54,6 +54,11 @@ public class ALU extends MipsText{
                 sb.append("\tmfhi " + storeRegister.toString());
                 return sb.toString();
             }
+            if (op == Op.ADD){
+                return "addu" + " " + storeRegister.toString() + ", " + oprand1.toString() + ", " + oprand2.toString();
+            } else if (op == Op.SUB){
+                return "subu" + " " + storeRegister.toString() + ", " + oprand1.toString() + ", " + oprand2.toString();
+            }
             return op.toString() + " " + storeRegister.toString() + ", " + oprand1.toString() + ", " + oprand2.toString();
         } else {
             if (op == Op.MULT || op == Op.DIV){
@@ -68,6 +73,11 @@ public class ALU extends MipsText{
                 sb.append("\n");
                 sb.append("\tmfhi " + storeRegister.toString());
                 return sb.toString();
+            }
+            if (op == Op.ADD){
+                return "addi" + " " + storeRegister.toString() + ", " + oprand1.toString() + ", " + immediate;
+            } else if (op == Op.SUB){
+                return "subi" + " " + storeRegister.toString() + ", " + oprand1.toString() + ", " + immediate;
             }
             return op.toString() + " " + storeRegister.toString() + ", " + oprand1.toString() + ", " + immediate;
         }
