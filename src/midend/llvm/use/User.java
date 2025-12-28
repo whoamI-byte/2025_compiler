@@ -21,4 +21,20 @@ public class User extends IrValue {
         addUse(use);
     }
 
+    //这里是用于用一个值替换现在所用的值
+    public void changeMember(IrValue before, IrValue target) {
+        for (int i = 0; i < values.size(); i++) {
+            if (before == values.get(i)) {
+                values.set(i, target);
+                break;
+            }
+        }
+        for (Use use : useList) {
+            //注意这里应该是同一个对象
+            if (use.getValue() == before) {
+                use.setValue(target);
+            }
+        }
+    }
+
 }

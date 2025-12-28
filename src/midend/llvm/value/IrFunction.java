@@ -11,6 +11,7 @@ import midend.llvm.type.IrType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 
 public class IrFunction extends IrValue {
 
@@ -44,6 +45,11 @@ public class IrFunction extends IrValue {
         return valueToRegister;
     }
 
+    public void check() {
+        checkBlock();
+        mergeBlock();
+    }
+
     public void checkBlock() {
         for (int i = 0; i < blocks.size(); i++) {
             IrBasicBlock block = blocks.get(i);
@@ -54,6 +60,21 @@ public class IrFunction extends IrValue {
                 blocks.get(i+1).addPred(block);
             }
         }
+    }
+
+    public void mergeBlock() {
+        IrBuilder.setCurrentFunction(this);
+        Iterator<IrBasicBlock> iterator = blocks.iterator();
+        while (iterator.hasNext()) {
+            IrBasicBlock block = iterator.next();
+            if (block.mergeBlock()) {
+                iterator.remove();
+            }
+        }
+    }
+
+    public void deleteBlock(IrBasicBlock block) {
+        blocks.remove(block);
     }
 
     @Override
@@ -69,23 +90,26 @@ public class IrFunction extends IrValue {
             }
         }
         sb.append(") {\n");
+//        for (int i = 0; i < blocks.size(); i++) {
+//            IrBasicBlock block = blocks.get(i);
+//            block.check();
+//            if (block.isEmpty && i < blocks.size() - 1) {
+//                IrBuilder.setCurrentBasicBlock(block);
+//                new BrInstr(blocks.get(i + 1));
+//                blocks.get(i+1).addPred(block);
+//            }
+//            sb.append(block.toString());
+//        }
         for (int i = 0; i < blocks.size(); i++) {
-            IrBasicBlock block = blocks.get(i);
-            block.check();
-            if (block.isEmpty && i < blocks.size() - 1) {
-                IrBuilder.setCurrentBasicBlock(block);
-                new BrInstr(blocks.get(i + 1));
-                blocks.get(i+1).addPred(block);
-            }
-            sb.append(block.toString());
+            sb.append(blocks.get(i).toString());
         }
+
         sb.append("}\n");
         return sb.toString();
     }
 
     @Override
     public void toMips() {
-        checkBlock();
 
         new LABEL(name.substring(1));
         MipsBuilder.setNewFunction(this);

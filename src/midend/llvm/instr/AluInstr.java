@@ -2,7 +2,7 @@ package midend.llvm.instr;
 
 import backend.mips.Register;
 import backend.mips.assembly.text.ALU;
-import midend.Optimise;
+import midend.midOptimise.Optimise;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrInstruction;
 import midend.llvm.value.IrValue;

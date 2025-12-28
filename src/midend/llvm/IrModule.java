@@ -56,6 +56,7 @@ public class IrModule {
         }
         sb.append("\n");
         for (IrFunction function: functions) {
+            function.check();
             sb.append(function.toString());
             sb.append("\n");
         }

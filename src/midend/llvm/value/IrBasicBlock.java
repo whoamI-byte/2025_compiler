@@ -32,6 +32,10 @@ public class IrBasicBlock extends IrValue{
         preds.add(pred);
     }
 
+    public void removePred(IrBasicBlock pred) {
+        preds.remove(pred);
+    }
+
     public IrInstruction lastInstructionI() {
         if (instructions.size() > 0) {
             return instructions.get(instructions.size() - 1);
@@ -95,5 +99,35 @@ public class IrBasicBlock extends IrValue{
         for (IrInstruction instruction : instructions) {
             instruction.toMips();
         }
+    }
+
+    public BrInstr getLastBranchInstruction() {
+        if (instructions.size() > 0 && instructions.get(instructions.size() - 1) instanceof BrInstr) {
+            return (BrInstr) instructions.get(instructions.size() - 1);
+        }
+        return null;
+    }
+
+    public boolean mergeBlock() {
+        if (!this.instructions.isEmpty() && instructions.get(0) instanceof BrInstr) {
+            BrInstr brInstr = (BrInstr)instructions.get(0);
+            if (brInstr.isMust()) {
+                //这里合并基本块
+                IrBasicBlock destination = brInstr.getDestBlock();
+                if (destination == this) {
+                    return false;
+                }
+                for (IrBasicBlock pred : preds) {
+                    if (pred.getLastBranchInstruction() != null) {
+                        pred.getLastBranchInstruction().changeMember(this, destination);
+                        destination.addPred(pred);
+                    }
+                }
+                destination.removePred(this);
+                return true;
+            }
+            return false;
+        }
+        return false;
     }
 }

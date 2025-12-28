@@ -237,9 +237,13 @@ public class Calculate {
             if (i != eqExps.size() - 1) {
                 IrBasicBlock nextBlock = IrBuilder.newBasicBlock();
                 BrInstr brInstr = new BrInstr(nextBlock, elseBlock, eq);
+                nextBlock.addPred(IrBuilder.currentBasicBlock);
+                elseBlock.addPred(IrBuilder.currentBasicBlock);
                 IrBuilder.setCurrentBasicBlock(nextBlock);
             } else {
                 BrInstr brInstr = new BrInstr(ifBlock, elseBlock, eq);
+                ifBlock.addPred(IrBuilder.currentBasicBlock);
+                elseBlock.addPred(IrBuilder.currentBasicBlock);
             }
         }
     }

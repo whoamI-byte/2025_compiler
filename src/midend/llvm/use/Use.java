@@ -4,7 +4,7 @@ import midend.llvm.value.IrValue;
 
 public class Use {
     private final User user;
-    private final IrValue value;
+    private IrValue value;
 
     public Use(User user, IrValue value) {
         this.user = user;
@@ -16,5 +16,9 @@ public class Use {
     }
     public IrValue getValue() {
         return value;
+    }
+
+    public void setValue(IrValue value) {
+        this.value = value;
     }
 }

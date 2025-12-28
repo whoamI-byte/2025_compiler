@@ -47,6 +47,10 @@ public class BrInstr extends IrInstruction {
         return (IrBasicBlock) values.get(0);
     }
 
+    public boolean isMust() {
+        return must;
+    }
+
     @Override
     public String toString() {
         if (must) {

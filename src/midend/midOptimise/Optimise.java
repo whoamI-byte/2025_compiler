@@ -1,4 +1,4 @@
-package midend;
+package midend.midOptimise;
 
 public class Optimise {
     public static boolean optimise = false;

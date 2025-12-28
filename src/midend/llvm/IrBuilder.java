@@ -30,6 +30,10 @@ public class IrBuilder {
         module = IrModule;
     }
 
+    public static void setCurrentFunction(IrFunction IrFunction) {
+        currentFunction = IrFunction;
+    }
+
     //输出时用
     public static void clearLocalCounter() {
         localVarCounter = -1;
