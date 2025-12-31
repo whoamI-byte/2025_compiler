@@ -67,15 +67,11 @@ public enum Register {
         locals.add(T2);
         locals.add(T3);
         locals.add(T4);
-        locals.add(T5);
-        locals.add(T6);
-        locals.add(T7);
-        locals.add(T8);
-        locals.add(T9);
         return locals;
     }
 
-    public static  ArrayList<Register> getGlobalRegisters() {
+    //这里将所有全局寄存器和T8、9作为alloca指令的载体
+    public static  ArrayList<Register> getRegistersForAllocate() {
         ArrayList<Register> globals = new ArrayList<>();
         globals.add(S0);
         globals.add(S1);
@@ -85,13 +81,18 @@ public enum Register {
         globals.add(S5);
         globals.add(S6);
         globals.add(S7);
+        globals.add(T5);
+        globals.add(T6);
+        globals.add(T7);
+        globals.add(T8);
+        globals.add(T9);
         return  globals;
     }
 
     public static ArrayList<Register> getAllRegisters() {
         ArrayList<Register> allRegisters = new ArrayList<>();
         allRegisters.addAll(Register.getLocalRegisters());
-        allRegisters.addAll(Register.getGlobalRegisters());
+        allRegisters.addAll(Register.getRegistersForAllocate());
 
         return allRegisters;
     }

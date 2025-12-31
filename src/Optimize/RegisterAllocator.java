@@ -14,6 +14,7 @@ import java.util.Set;
 
 public class RegisterAllocator {
     private final IrFunction irFunction;
+    private final ArrayList<Register> registersForAlloca;
     private final ArrayList<Register> usableRegisters;
     //函数中的所有值对应的寄存器（没有则代表需要溢出到栈）
     private HashMap<IrValue, Register> valueToRegister;
@@ -24,14 +25,16 @@ public class RegisterAllocator {
 
     public RegisterAllocator(IrFunction irFunction) {
         this.irFunction = irFunction;
-        usableRegisters = Register.getAllRegisters();
+        usableRegisters = Register.getLocalRegisters();
         valueToRegister = irFunction.getValueToRegister();
         registerToValue = new HashMap<>();
         visitedBlocks = new HashSet<>();
+        registersForAlloca = Register.getRegistersForAllocate();
     }
 
     //由于没有进行公共子表达式合并和无用代码删除，我们无法进行规范的寄存器分配，因此决定先采用一个丐版分配
     //即只考虑alloca指令的跨块活跃性，对于其他IrValue都是在基本块内最后一次使用的地方释放。
+    //再简化一下，对于alloca我们暂时默认整个函数内活跃，后续的优化看情况。
     public void simplyAllocate(IrBasicBlock block) {
         HashMap<IrValue, IrInstruction> lastUseInstr = new HashMap<>();
 
@@ -53,17 +56,33 @@ public class RegisterAllocator {
         for (IrInstruction instr :  block.getInstructions()) {
             //先不给alloca指令分寄存器
             if (instr instanceof AllocInstr) {
+                allocateForAlloca(instr);
                 continue;
             }
             //释放使用的值（如果可以），并为当前指令分配寄存器
             for (IrValue useValue : instr.getUsedValues()) {
                 if (lastUseInstr.get(useValue) == instr) {
+                    if (useValue instanceof  AllocInstr) {
+                        continue;
+                    }
                     simplyFree(useValue);
                 }
             }
             allocateForInstr(instr);
             if (lastUseInstr.get(instr) == null) {
                 simplyFree(instr);
+            }
+        }
+    }
+
+    public void allocateForAlloca(IrInstruction allocInstr) {
+        Set<Register> allocated = registerToValue.keySet();
+        for (Register register : registersForAlloca) {
+            if (!allocated.contains(register)) {
+                //说明该寄存器是空闲的
+                valueToRegister.put(allocInstr, register);
+                registerToValue.put(register, allocInstr);
+                return;
             }
         }
     }
