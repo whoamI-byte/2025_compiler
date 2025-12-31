@@ -64,8 +64,8 @@ public class GetPtrInstr extends IrInstruction {
             } else {
                 loadValueToReg(getOffset(), offsetReg);
                 //这里将offset左移两位后保存到result中，防止修改原来的值。
-                new SLL(2, offsetReg, resultReg);
-                new ALU(ALU.Op.ADD, resultReg, pointerReg, resultReg);
+                new SLL(2, offsetReg, Register.K1);//这里改为用K1是因为现有的寄存器分配策略会覆盖用到的值，但这里无法使pointer先用，所以用K1过渡。
+                new ALU(ALU.Op.ADD, resultReg, pointerReg, Register.K1);
             }
             saveRegResultToValue(this, resultReg);
         }

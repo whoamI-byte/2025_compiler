@@ -2,7 +2,7 @@ package midend.llvm.instr;
 
 import backend.mips.Register;
 import backend.mips.assembly.text.COMPARE;
-import midend.midOptimise.Optimise;
+import Optimize.Optimize;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrInstruction;
 import midend.llvm.value.IrValue;
@@ -49,8 +49,9 @@ public class CmpInstr extends IrInstruction {
         loadValueToReg(getOprand1(), reg1);
         loadValueToReg(getOprand2(), reg2);
 
-        if (Optimise.optimise) {
-
+        if (Optimize.turn_on) {
+            //TODO可以实现常数的简化判断。
+            new COMPARE(COMPARE.Op.getOp(op.name()), result, reg1, reg2);
         } else {
             new COMPARE(COMPARE.Op.getOp(op.name()), result, reg1, reg2);
         }

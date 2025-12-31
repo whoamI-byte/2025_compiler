@@ -7,6 +7,7 @@ import midend.llvm.value.IrValue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 
 public class MipsBuilder {
     private static MipsModule currentModule;
@@ -65,6 +66,8 @@ public class MipsBuilder {
     }
 
     public static ArrayList<Register> getAllocatedRegisters() {
-        return new ArrayList<>(irValueToRegister.values());
+        //注意这里会将整个函数的寄存器分配情况都保存
+        HashSet<Register> allocated =  new HashSet<>(irValueToRegister.values());
+        return new ArrayList<>(allocated);
     }
 }

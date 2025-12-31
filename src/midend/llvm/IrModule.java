@@ -39,6 +39,10 @@ public class IrModule {
         constStrings.add(constString);
     }
 
+    public ArrayList<IrFunction> getFunctions() {
+        return functions;
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

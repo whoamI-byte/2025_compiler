@@ -21,6 +21,10 @@ public class User extends IrValue {
         addUse(use);
     }
 
+    public ArrayList<IrValue> getUsedValues() {
+        return values;
+    }
+
     //这里是用于用一个值替换现在所用的值
     public void changeMember(IrValue before, IrValue target) {
         for (int i = 0; i < values.size(); i++) {

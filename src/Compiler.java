@@ -11,14 +11,14 @@ public class Compiler {
     public static void main(String[] args) throws IOException{
 
         PushbackReader reader = new PushbackReader(new FileReader("testfile.txt"));
-        //BufferedWriter errorWriter = new BufferedWriter(new FileWriter("error.txt", true));
+        BufferedWriter optimizeWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
         BufferedWriter llvmWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
         BufferedWriter mipsWriter = new BufferedWriter(new FileWriter("mips.txt", false));
         SymbolControl.setWriter(null);
         SymbolControl.setErrorWriter(null);
         Parser parser = new Parser(reader, null, null);
         parser.parse();
-        MidEnd midEnd = new MidEnd(parser.getRootUnit(), llvmWriter);
+        MidEnd midEnd = new MidEnd(parser.getRootUnit(), llvmWriter, optimizeWriter);
         midEnd.generate();
         BackEnd backEnd = new BackEnd(midEnd.getIrModule(), mipsWriter);
         backEnd.toMips();

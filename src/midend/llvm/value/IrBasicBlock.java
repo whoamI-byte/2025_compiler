@@ -7,12 +7,48 @@ import midend.llvm.instr.ReturnInstr;
 import midend.llvm.type.IrBasicBlockType;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class IrBasicBlock extends IrValue{
     private final IrFunction function;
     private final ArrayList<IrInstruction> instructions;
     private ArrayList<IrBasicBlock> preds = new ArrayList<>();
+    private ArrayList<IrBasicBlock> afters = new ArrayList<>();
     public boolean isEmpty = false;
+
+    //下面是活跃变量分析的数据结构
+    private HashSet<IrValue> inValues = new HashSet<>();
+    private HashSet<IrValue> outValues = new HashSet<>();
+    private final HashSet<IrValue> def = new HashSet<>();
+    private final HashSet<IrValue> use = new HashSet<>();
+
+    public HashSet<IrValue> getInValues() {
+        return inValues;
+    }
+    public HashSet<IrValue> getOutValues() {
+        return outValues;
+    }
+    public HashSet<IrValue> getDef() {
+        return def;
+    }
+    public HashSet<IrValue> getUse() {
+        return use;
+    }
+
+    public void setInValues(HashSet<IrValue> inValues) {
+        this.inValues = inValues;
+    }
+
+    public void setOutValues(HashSet<IrValue> outValues) {
+        this.outValues = outValues;
+    }
+
+    public void clearActivity() {
+        inValues.clear();
+        outValues.clear();
+        def.clear();
+        use.clear();
+    }
 
     public IrBasicBlock(String name, IrFunction function) {
         super(IrBasicBlockType.BasicBlock, name);
@@ -24,12 +60,25 @@ public class IrBasicBlock extends IrValue{
         instructions.add(instruction);
     }
 
+    public ArrayList<IrInstruction> getInstructions() {
+        return instructions;
+    }
+
     public ArrayList<IrBasicBlock> getPreds() {
         return preds;
     }
 
+    public ArrayList<IrBasicBlock> getAfters() {
+        return afters;
+    }
+
     public void addPred(IrBasicBlock pred) {
         preds.add(pred);
+        pred.addAfter(this);
+    }
+
+    public void addAfter(IrBasicBlock after) {
+        afters.add(after);
     }
 
     public void removePred(IrBasicBlock pred) {

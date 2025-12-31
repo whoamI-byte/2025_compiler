@@ -44,10 +44,10 @@ public class AllocInstr extends IrInstruction {
             new ALU(ALU.Op.ADD, register, Register.SP, pointerOffset);
         } else {
             //没有分配，则溢出到栈中。
-            new ALU(ALU.Op.ADD, Register.T8, Register.SP, pointerOffset);
+            new ALU(ALU.Op.ADD, Register.K0, Register.SP, pointerOffset);
             //用K0当作中间存储。
             pointerOffset = MipsBuilder.allocateStackForValue(this);
-            new LDST(Register.T8, Register.SP, pointerOffset, false);
+            new LDST(Register.K0, Register.SP, pointerOffset, false);
             //将对象地址存到指针对应的地址。
         }
     }

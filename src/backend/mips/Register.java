@@ -23,7 +23,6 @@ public enum Register {
     T5("$t5"),
     T6("$t6"),
     T7("$t7"),
-    //8,9专门用于计算
     T8("$t8"),
     T9("$t9"),
 
@@ -36,6 +35,7 @@ public enum Register {
     S6("$s6"),
     S7("$s7"),
 
+    //这两个专门用于计算或存储中间结果
     K0("$k0"),
     K1("$k1"),
 
@@ -70,6 +70,8 @@ public enum Register {
         locals.add(T5);
         locals.add(T6);
         locals.add(T7);
+        locals.add(T8);
+        locals.add(T9);
         return locals;
     }
 
@@ -84,5 +86,13 @@ public enum Register {
         globals.add(S6);
         globals.add(S7);
         return  globals;
+    }
+
+    public static ArrayList<Register> getAllRegisters() {
+        ArrayList<Register> allRegisters = new ArrayList<>();
+        allRegisters.addAll(Register.getLocalRegisters());
+        allRegisters.addAll(Register.getGlobalRegisters());
+
+        return allRegisters;
     }
 }

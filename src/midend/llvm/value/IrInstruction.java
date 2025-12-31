@@ -82,12 +82,12 @@ public class IrInstruction extends User {
 
     public Register getRegOrK0(IrValue irValue) {
         Register reg = MipsBuilder.getValueToRegister(irValue);
-        return reg == null ? Register.T8 : reg;
+        return reg == null ? Register.K0 : reg;
     }
 
     public Register getRegOrK1(IrValue irValue) {
         Register reg = MipsBuilder.getValueToRegister(irValue);
-        return reg == null ? Register.T9 : reg;
+        return reg == null ? Register.K1 : reg;
     }
 
 }

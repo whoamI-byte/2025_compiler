@@ -1,8 +1,11 @@
 package midend.llvm.instr;
 
+import Optimize.Optimize;
 import backend.mips.Register;
 import backend.mips.assembly.text.ALU;
-import midend.midOptimise.Optimise;
+import backend.mips.assembly.text.LI;
+import backend.mips.assembly.text.SLL;
+import midend.llvm.constant.IrConstInt;
 import midend.llvm.type.IrBaseType;
 import midend.llvm.value.IrInstruction;
 import midend.llvm.value.IrValue;
@@ -50,8 +53,14 @@ public class AluInstr extends IrInstruction {
         Register oprand2 = getRegOrK1(getOprand2());
         Register result = getRegOrK0(this); //这里只是暂时存储结果的地方，后面需要根据情况移到栈中或自己的寄存器中。
         //这里可以选择是否开启优化
-        if (Optimise.optimise) {
-
+        if (Optimize.turn_on) {
+            if (op == Op.mul) {
+                multOptimize(getOprand1(), getOprand2(), oprand1, oprand2, result);
+            } else {
+                loadValueToReg(getOprand1(), oprand1);
+                loadValueToReg(getOprand2(), oprand2);
+                generateALU(op, result, oprand1, oprand2);
+            }
         } else {
               loadValueToReg(getOprand1(), oprand1);
               loadValueToReg(getOprand2(), oprand2);
@@ -111,5 +120,52 @@ public class AluInstr extends IrInstruction {
                 new ALU(ALU.Op.OR, result, reg1, num);
                 break;
         }
+    }
+
+    private void multOptimize(IrValue Lvalue, IrValue Rvalue, Register reg1, Register reg2, Register result) {
+        boolean optimize = false;
+        if (Lvalue instanceof IrConstInt) {
+            optimize = multConstInt(Rvalue, (IrConstInt) Lvalue, reg2, result);
+        }
+        else if (Rvalue instanceof IrConstInt) {
+            optimize = multConstInt(Lvalue, (IrConstInt) Rvalue, reg1, result);
+        }
+        if (!optimize) {
+            loadValueToReg(Lvalue, reg1);
+            loadValueToReg(Rvalue, reg2);
+            generateALU(op, result, reg1, reg2);
+        }
+    }
+
+    private boolean multConstInt(IrValue value, IrConstInt constInt, Register reg, Register result) {
+        int num = constInt.getValue();
+        if (num == 0) {
+            new LI(result, 0);
+            return true;
+        } else if (num == 1) {
+            loadValueToReg(value, result);
+            return true;
+        } else if (num == -1) {
+            loadValueToReg(value, result);
+            new ALU(ALU.Op.SUB, result, Register.ZERO, result);
+            return true;
+        } else {
+            int shift = getTwoShiftNum(num);
+            if (shift != -1) {
+                loadValueToReg(value, reg);
+                new SLL(shift, reg, result);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int getTwoShiftNum(int num) {
+        for (int i = 1; i < 32; i++) {
+            if (num == 1 << i) {
+                return i;
+            }
+        }
+        return -1;
     }
 }

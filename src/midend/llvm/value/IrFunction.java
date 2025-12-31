@@ -41,6 +41,10 @@ public class IrFunction extends IrValue {
         parameters.add(parameter);
     }
 
+    public ArrayList<IrBasicBlock> getBlocks() {
+        return blocks;
+    }
+
     public HashMap<IrValue, Register> getValueToRegister() {
         return valueToRegister;
     }
@@ -120,8 +124,8 @@ public class IrFunction extends IrValue {
                         Register.getRegister(i + Register.A0.ordinal()));
             } else {
                 int address = MipsBuilder.allocateStackForValue(parameters.get(i));
-                new LDST(Register.T8, Register.SP, (parameters.size() - i - 1) * 4, true);
-                new LDST(Register.T8, Register.SP, address, false);
+                new LDST(Register.K0, Register.SP, (parameters.size() - i - 1) * 4, true);
+                new LDST(Register.K0, Register.SP, address, false);
             }
 
         }
