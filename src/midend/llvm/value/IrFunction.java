@@ -29,6 +29,10 @@ public class IrFunction extends IrValue {
         parameters = new ArrayList<>();
     }
 
+    public boolean isDeclared() {
+        return name.equals("@getint") || name.equals("@putint") || name.equals("@putstr");
+    }
+
     public void addBlock(IrBasicBlock block) {
         blocks.add(block);
     }

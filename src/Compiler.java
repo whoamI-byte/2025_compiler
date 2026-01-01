@@ -11,7 +11,7 @@ public class Compiler {
     public static void main(String[] args) throws IOException{
 
         PushbackReader reader = new PushbackReader(new FileReader("testfile.txt"));
-        BufferedWriter optimizeWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
+        BufferedWriter optimizeWriter = new BufferedWriter(new FileWriter("llvm_optimize.txt", false));
         BufferedWriter llvmWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
         BufferedWriter mipsWriter = new BufferedWriter(new FileWriter("mips.txt", false));
         SymbolControl.setWriter(null);
@@ -25,5 +25,6 @@ public class Compiler {
         reader.close();
         mipsWriter.close();
         llvmWriter.close();
+        optimizeWriter.close();
     }
 }

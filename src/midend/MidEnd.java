@@ -32,8 +32,11 @@ public class MidEnd {
         if (Optimize.turn_on) {
             Optimize.setIrModule(module);
             //new ActivityAnalyze().Optimize();
+            new MergeLoad().Optimize();
+            new RemoveDeadCode().Optimize();
             new AllocateRegister().Optimize();
         }
+        printOptimized();
     }
 
     public void printOrigin() {
@@ -46,6 +49,12 @@ public class MidEnd {
     }
 
     public void printOptimized() {
+        try {
+            optimizeWriter.write(module.toString());
+            optimizeWriter.newLine();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public IrModule getIrModule() {
