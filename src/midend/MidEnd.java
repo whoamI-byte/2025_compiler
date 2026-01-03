@@ -1,6 +1,6 @@
 package midend;
 
-import Optimize.*;
+import optimize.*;
 import frontend.unit.CompUnit;
 import midend.llvm.IrBuilder;
 import midend.llvm.IrModule;

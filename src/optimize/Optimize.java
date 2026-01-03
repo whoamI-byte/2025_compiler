@@ -1,4 +1,4 @@
-package Optimize;
+package optimize;
 
 import midend.llvm.IrModule;
 

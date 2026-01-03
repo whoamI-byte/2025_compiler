@@ -1,4 +1,4 @@
-package Optimize;
+package optimize;
 
 import backend.mips.Register;
 import midend.llvm.instr.AllocInstr;

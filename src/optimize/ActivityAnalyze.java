@@ -1,6 +1,5 @@
-package Optimize;
+package optimize;
 
-import midend.llvm.instr.AllocInstr;
 import midend.llvm.value.*;
 
 import java.util.ArrayList;

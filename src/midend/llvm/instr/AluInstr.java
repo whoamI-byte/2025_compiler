@@ -1,6 +1,6 @@
 package midend.llvm.instr;
 
-import Optimize.Optimize;
+import optimize.Optimize;
 import backend.mips.Register;
 import backend.mips.assembly.text.ALU;
 import backend.mips.assembly.text.LI;
