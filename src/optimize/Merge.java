@@ -1,15 +1,12 @@
 package optimize;
 
-import midend.llvm.instr.AllocInstr;
-import midend.llvm.instr.CallInstr;
-import midend.llvm.instr.LoadInstr;
-import midend.llvm.instr.StoreInstr;
+import midend.llvm.instr.*;
 import midend.llvm.use.User;
 import midend.llvm.value.*;
 
 import java.util.HashMap;
 
-public class MergeLoad extends Optimize{
+public class Merge extends Optimize{
     //目前合并load的核心思路是在每一个基本块内合并，记录每个alloca指令或是全局变量在更新后的第一次load的值，
     // 从而将此次更新到下一次更新之间的load全替换为该值。
     @Override
@@ -17,6 +14,8 @@ public class MergeLoad extends Optimize{
         for (IrFunction function : irModule.getFunctions()) {
             for (IrBasicBlock block : function.getBlocks()) {
                 mergeLoad(block);
+                //合并计算式有BUG，暂时不合并
+                //mergeAlu(block);
             }
         }
     }
@@ -93,6 +92,21 @@ public class MergeLoad extends Optimize{
                     isUpdatedOfGlobal.put(global, true);
                 }
 
+            }
+        }
+    }
+
+    public void mergeAlu(IrBasicBlock block) {
+        DagBuilder dagBuilder = new DagBuilder();
+        for (IrInstruction instr : block.getInstructions()) {
+            if (instr instanceof AluInstr aluInstr) {
+                DagNode node = dagBuilder.build(aluInstr);
+                if (node.getValue() != aluInstr && node.getValue() instanceof AluInstr) {
+                    //说明已存在对应计算,需要替换
+                    for (IrValue user : aluInstr.getUsers()) {
+                        ((User) user).changeMember(aluInstr, node.getValue());
+                    }
+                }
             }
         }
     }

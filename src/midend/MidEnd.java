@@ -32,7 +32,7 @@ public class MidEnd {
         if (Optimize.turn_on) {
             Optimize.setIrModule(module);
             //new ActivityAnalyze().Optimize();
-            new MergeLoad().Optimize();
+            new Merge().Optimize();
             new RemoveDeadCode().Optimize();
             new AllocateRegister().Optimize();
         }

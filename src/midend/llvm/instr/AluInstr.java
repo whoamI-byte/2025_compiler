@@ -30,6 +30,10 @@ public class AluInstr extends IrInstruction {
         this.op = op;
     }
 
+    public Op getOp() {
+        return op;
+    }
+
     public IrValue getOprand1() {
         return values.get(0);
     }
