@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 public class VisitorStmt {
     private static boolean needReturn;
     private static int forCount = 0;
+    public static boolean isGenerating = false;
 
     public static void visit(Stmt stmt, boolean Return) {
         needReturn = Return;
@@ -66,11 +67,32 @@ public class VisitorStmt {
         }
     }
 
+    //我们现在需要一个标识来让程序知道现在是在遍历还是在生成中间代码 isGenerating
+
     private static void visitFor(Stmt stmt) {
-        forCount++;
         ForStmt forStmt1 = stmt.getForStmt1();
         ForStmt forStmt2 = stmt.getForStmt2();
         Cond cond = stmt.getCond();
+        Stmt stmt1 = stmt.getStmt1();
+        if (!isGenerating) {
+            forCount++;
+            if (forStmt1 != null) {
+                visitForStmt(forStmt1);
+            }
+
+            if (cond != null) {
+                visitCond(cond);
+            }
+
+            if (forStmt2 != null) {
+                visitForStmt(forStmt2);
+            }
+            VisitorStmt.visit(stmt1, needReturn);
+            forCount--;
+            return;
+        }
+
+        //LLVM生成
         IrBasicBlock condBlock = IrBuilder.newBasicBlock();
         IrBasicBlock cycle = IrBuilder.newBasicBlock();
         IrBasicBlock updateBlock = IrBuilder.newBasicBlock();
@@ -87,14 +109,12 @@ public class VisitorStmt {
 
         IrBuilder.setCurrentBasicBlock(condBlock);
         if (cond != null) {
-            visitCond(cond);
             Calculate.calculateCond(cond, cycle, falseBlock);
         }
 
         IrBuilder.setCurrentBasicBlock(cycle);
-        Stmt stmt1 = stmt.getStmt1();
+        stmt1 = stmt.getStmt1();
         VisitorStmt.visit(stmt1, needReturn);
-        forCount--;
         new BrInstr(updateBlock);
         updateBlock.addPred(IrBuilder.currentBasicBlock);
 
@@ -115,12 +135,15 @@ public class VisitorStmt {
         LVal lVal = stmt.getLval();
         VisitorLVal.visit(lVal);
         Symbol symbol = VisitorLVal.getSymbol();
-        if (symbol != null) {
-            if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
-                AllErrors.addError("h", lVal.getLine());
+        if (!isGenerating) {
+            if (symbol != null) {
+                if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
+                    AllErrors.addError("h", lVal.getLine());
+                }
             }
+            VisitorExp.visit(stmt.getExp());
+            return;
         }
-        VisitorExp.visit(stmt.getExp());
 
         //生成赋值语句
         new StoreInstr(Calculate.calculateAdd(stmt.getExp().getAddExp()), getLValAdress(lVal, symbol));
@@ -128,7 +151,22 @@ public class VisitorStmt {
 
     private static void visitIf(Stmt stmt) {
         Cond cond = stmt.getCond();
-        visitCond(cond);
+        if (!isGenerating) {
+            visitCond(cond);
+            if (stmt.haveElse()) {
+                Stmt stmt1 = stmt.getStmt1();
+                VisitorStmt.visit(stmt1, needReturn);
+                Stmt stmt2 = stmt.getStmt2();
+                if (stmt2 != null) {
+                    VisitorStmt.visit(stmt2, needReturn);
+                }
+            } else {
+                Stmt stmt1 = stmt.getStmt1();
+                VisitorStmt.visit(stmt1, needReturn);
+            }
+            return;
+        }
+
 
         IrBasicBlock ifBlock = IrBuilder.newBasicBlock();
         if (stmt.haveElse()) {
@@ -171,7 +209,10 @@ public class VisitorStmt {
 
     private static void visitExp(Stmt stmt) {
         Exp exp = stmt.getExp();
-        VisitorExp.visit(exp);
+        if (!isGenerating) {
+            VisitorExp.visit(exp);
+            return;
+        }
         //只有EXP也需要执行，因为可能是函数调用
         Calculate.calculateAdd(exp.getAddExp());
     }
@@ -183,36 +224,50 @@ public class VisitorStmt {
     }
 
     private static void visitBreak(Stmt stmt) {
+        if (!isGenerating) {
+            if (forCount == 0) {
+                AllErrors.addError("m", stmt.getBcLine());
+                return;
+            }
+            return;
+        }
         //TODO 生成跳转代码
         new BrInstr(IrBuilder.peekLoop().getFalseBlock());
         IrBuilder.peekLoop().getFalseBlock().addPred(IrBuilder.currentBasicBlock);
-        if (forCount == 0) {
-            AllErrors.addError("m", stmt.getBcLine());
-        }
+
     }
 
     private static void visitContinue(Stmt stmt) {
+        if (!isGenerating) {
+            if (forCount == 0) {
+                AllErrors.addError("m", stmt.getBcLine());
+            }
+            return;
+        }
         //TODO 生成跳转代码
         new BrInstr(IrBuilder.peekLoop().getUpdateBlock());
         IrBuilder.peekLoop().getUpdateBlock().addPred(IrBuilder.currentBasicBlock);
-        if (forCount == 0) {
-            AllErrors.addError("m", stmt.getBcLine());
-        }
+
     }
 
     private static void visitReturn(Stmt stmt) {
         Exp exp = stmt.getExp();
+        if (!isGenerating) {
+            if (exp != null) {
+                VisitorExp.visit(exp);
+            }
+            if (!needReturn) {
+                if (exp != null) {
+                    AllErrors.addError("f", stmt.getReturnLine());
+                }
+            }
+            return;
+        }
+
         if (exp == null) {
             new ReturnInstr(null);
         } else {
-            VisitorExp.visit(exp);
             new ReturnInstr(Calculate.calculateAdd(exp.getAddExp()));
-        }
-
-        if (!needReturn) {
-            if (exp != null) {
-                AllErrors.addError("f", stmt.getReturnLine());
-            }
         }
     }
 
@@ -225,12 +280,16 @@ public class VisitorStmt {
             count++;
         }
         ArrayList<Exp> exps = stmt.getPrintExps();
-        for (Exp exp : exps) {
-            VisitorExp.visit(exp);
+        if (!isGenerating) {
+            for (Exp exp : exps) {
+                VisitorExp.visit(exp);
+            }
+            if (exps.size() != count) {
+                AllErrors.addError("l", stmt.getPrintLine());
+            }
+            return;
         }
-        if (exps.size() != count) {
-            AllErrors.addError("l", stmt.getPrintLine());
-        }
+
         generatePrint(strConst.getName().substring(1, strConst.getName().length() - 1), exps);
     }
 
@@ -282,6 +341,24 @@ public class VisitorStmt {
     private static void visitForStmt(ForStmt stmt) {
         ArrayList<LVal> lVals = stmt.getLVals();
         ArrayList<Exp> exps = stmt.getExps();
+        if (!isGenerating) {
+            for (int j = 0; j < lVals.size(); j++) {
+                LVal lVal = lVals.get(j);
+                Exp exp = exps.get(j);
+                VisitorLVal.visit(lVal);
+                Symbol symbol = VisitorLVal.getSymbol();
+
+                if (symbol != null) {
+                    if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
+                        AllErrors.addError("h", lVal.getLine());
+                    }
+                }
+                VisitorExp.visit(exp);
+            }
+            return;
+        }
+
+        //LLVM
         for (int j = 0; j < lVals.size(); j++) {
             LVal lVal = lVals.get(j);
             Exp exp = exps.get(j);
@@ -289,13 +366,6 @@ public class VisitorStmt {
             Symbol symbol = VisitorLVal.getSymbol();
 
             IrValue address = getLValAdress(lVal, symbol);
-
-            if (symbol != null) {
-                if (symbol.getSymbolType() == SymbolType.ConstInt || symbol.getSymbolType() == SymbolType.ConstIntArray) {
-                    AllErrors.addError("h", lVal.getLine());
-                }
-            }
-            VisitorExp.visit(exp);
             IrValue value = Calculate.calculateAdd(exp.getAddExp());
 
             new StoreInstr(value, address);

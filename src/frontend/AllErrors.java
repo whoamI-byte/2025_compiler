@@ -29,4 +29,8 @@ public class AllErrors {
     public static ArrayList<Error> getErrors() {
         return errors;
     }
+
+    public static boolean haveError() {
+        return !errors.isEmpty();
+    }
 }

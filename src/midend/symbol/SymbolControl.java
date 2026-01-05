@@ -14,8 +14,8 @@ import java.util.Comparator;
 import java.util.PriorityQueue;
 
 public class SymbolControl {
-    private static final SymbolTable rootTable = new SymbolTable(1, null);
-    private static SymbolTable currentTable = rootTable;
+    private static SymbolTable rootTable;
+    private static SymbolTable currentTable;
     private static BufferedWriter symbolWriter;
     private static BufferedWriter errorWriter;
     private static PriorityQueue<Error> errors = new PriorityQueue<>(new ErrorComparator());
@@ -42,6 +42,8 @@ public class SymbolControl {
     }
 
     public static void init() {
+        rootTable = new SymbolTable(1, null);
+        currentTable = rootTable;
         addGetInt();
         addPutInt();
         addPutStr();

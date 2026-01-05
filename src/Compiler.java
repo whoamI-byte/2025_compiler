@@ -14,17 +14,21 @@ public class Compiler {
         BufferedWriter optimizeWriter = new BufferedWriter(new FileWriter("llvm_optimize.txt", false));
         BufferedWriter llvmWriter = new BufferedWriter(new FileWriter("llvm_ir.txt", false));
         BufferedWriter mipsWriter = new BufferedWriter(new FileWriter("mips.txt", false));
-        SymbolControl.setWriter(null);
-        SymbolControl.setErrorWriter(null);
+        BufferedWriter errorWriter = new BufferedWriter(new FileWriter("error.txt", false));
+        BufferedWriter symbolWriter = new BufferedWriter(new FileWriter("symbol.txt", false));
+        SymbolControl.setWriter(symbolWriter);
+        SymbolControl.setErrorWriter(errorWriter);
         Parser parser = new Parser(reader, null, null);
         parser.parse();
         MidEnd midEnd = new MidEnd(parser.getRootUnit(), llvmWriter, optimizeWriter);
         midEnd.generate();
         BackEnd backEnd = new BackEnd(midEnd.getIrModule(), mipsWriter);
         backEnd.toMips();
+        errorWriter.close();
         reader.close();
         mipsWriter.close();
         llvmWriter.close();
         optimizeWriter.close();
+        symbolWriter.close();
     }
 }

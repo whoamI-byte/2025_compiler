@@ -71,11 +71,11 @@ public class VisitorFuncDef {
         }
 
         VisitorBlock.visit(funcDef.getBlock(), needReturn);
-        //在退出函数之前检查当前块的最后一条语句是否是Return
+        //在退出函数之前检查当前块的最后一条语句是否是Return,这里是LLVM IR的设计，确保每一个函数最终都有返回语句。
         if (!(IrBuilder.currentBasicBlock.lastInstructionI() instanceof ReturnInstr)) {
             new ReturnInstr(null);
         }
-
+        //下面才是语义分析错误处理
         if (needReturn) {
             Block block =  funcDef.getBlock();
             if (block.getContents().isEmpty()) {

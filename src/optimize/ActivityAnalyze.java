@@ -1,5 +1,6 @@
 package optimize;
 
+import midend.llvm.instr.AllocInstr;
 import midend.llvm.value.*;
 
 import java.util.ArrayList;
@@ -30,21 +31,18 @@ public class ActivityAnalyze extends Optimize{
                 HashSet<IrValue> def = block.getDef();
                 HashSet<IrValue> use = block.getUse();
 
-                //TODO待补充
-                // 对于所有的phi指令（尽管现在还没有插入phi），用到的所有值都是前面的基本块传来的，所以都是use
-
-
-                //接下来是正常指令
                 for (IrInstruction instr : block.getInstructions()) {
                     //先分析使用，这样就满足概念：使用在定义之前为use
                     for (IrValue value : instr.getUsedValues()) {
-                            if (!def.contains(value) && isValue(value)) {
-                                use.add(value);
-                            }
+                        if (!(value instanceof AllocInstr)) {
+                            continue;
+                        }
+                        if (!def.contains(value)) {
+                            use.add(value);
+                        }
                     }
                     //对指令自己
-
-                    if (instr.haveName() && !use.contains(instr)) {
+                    if (instr instanceof AllocInstr) {
                         def.add(instr);
                     }
                 }

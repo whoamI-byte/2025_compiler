@@ -23,11 +23,13 @@ public class IrBuilder {
     private static final String function_prefix = "@";
     private static final String block_prefix = "Block_";
 
-    private static ArrayList<IrGlobalValue> globalValues = new ArrayList<>();
-    private static HashMap<String, IrGlobalValue> globalVaulesTable = new HashMap<>();
-
     public static void setIrModule(IrModule IrModule) {
         module = IrModule;
+        loopStack = new Stack<>();
+        globalCounter = 0;
+        localVarCounter = -1;
+        blockCounter = -1;
+        stringCounter = -1;
     }
 
     public static void setCurrentFunction(IrFunction IrFunction) {
@@ -60,8 +62,6 @@ public class IrBuilder {
 
     public static void addGlobalValue(IrGlobalValue globalValue) {
         module.addGlobal(globalValue);
-        globalValues.add(globalValue);
-        globalVaulesTable.put(globalValue.getName(), globalValue);
     }
 
     public static void addConstString(IrConstString constString) {
