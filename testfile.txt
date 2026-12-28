@@ -1,67 +1,7 @@
+const int a = 1;
+
 int main() {
-    printf("=== Test 1: Basic const dependency ===\n");
-    const int a = 3;
-    printf("a = %d (expected: 3)\n", a);
-
-    const int b = a + 2;
-    printf("b = a + 2 = %d (expected: 5)\n", b);
-
-    const int c = b * a;
-    printf("c = b * a = %d (expected: 15)\n", c);
-
-    printf("\n=== Test 2: Array with const size ===\n");
-    int arr[c];
-    printf("Array size: %d\n", c);
-
-    printf("\n=== Test 3: Array boundary access ===\n");
-    arr[0] = 100;
-    printf("arr[0] = %d\n", arr[0]);
-
-    arr[c - 1] = 200;
-    printf("arr[%d] = %d\n", c - 1, arr[c - 1]);
-
-    printf("\n=== Test 4: Middle element access ===\n");
-    const int mid = c / 2;
-    printf("mid index = %d\n", mid);
-    arr[mid] = 150;
-    printf("arr[%d] = %d\n", mid, arr[mid]);
-
-    printf("\n=== Test 5: Loop with const ===\n");
-    int i;
-    for (i = 0; i < c; i = i + 1) {
-        arr[i] = i * 10;
-    }
-    printf("Filled array with loop\n");
-
-    printf("\n=== Test 6: Verify array values ===\n");
-    printf("arr[0] = %d (expected: 0)\n", arr[0]);
-    printf("arr[1] = %d (expected: 10)\n", arr[1]);
-    printf("arr[%d] = %d (expected: %d)\n", c - 1, arr[c - 1], (c - 1) * 10);
-
-    printf("\n=== Test 7: Const in expression ===\n");
-    const int x = a * b + c;
-    printf("x = a * b + c = %d (expected: %d)\n", x, 3 * 5 + 15);
-
-    printf("\n=== Test 8: Const as array index ===\n");
-    const int idx1 = 0;
-    const int idx2 = c - 1;
-    printf("arr[idx1=%d] = %d\n", idx1, arr[idx1]);
-    printf("arr[idx2=%d] = %d\n", idx2, arr[idx2]);
-
-    printf("\n=== Test 9: Nested const calculation ===\n");
-    const int d = c - b;
-    printf("d = c - b = %d (expected: 10)\n", d);
-    const int e = d / a;
-    printf("e = d / a = %d (expected: 3)\n", e);
-
-    printf("\n=== Test 10: Boundary check ===\n");
-    if (c > 0) {
-        printf("Array size is positive: %d\n", c);
-    }
-    if (c <= 100) {
-        printf("Array size is reasonable: %d\n", c);
-    }
-
-    printf("\n=== All tests completed ===\n");
+    static int d = a + 1;
+    int c = a - d;
     return 0;
 }
